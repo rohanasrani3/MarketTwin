@@ -21,7 +21,7 @@ from ..agents.llm import LLM, LLMError, OpenAICompatible, Session
 from ..agents.pipeline import analyse, check_assumptions, check_experiments, dump
 from ..agents.prompts import DATA_RULE, MODEL
 from ..config import ROOT, Settings
-from ..contracts import Assumption, Case, Decision, Experiment, Key, Status, Strict
+from ..contracts import Assumption, Case, Decision, Experiment, Key, Status, Step, Strict
 from ..engine.decide import MAX_TEST_SHARE, decide
 from ..evidence.store import ScenarioFile, load_scenario, scenario_ids
 
@@ -132,12 +132,11 @@ class FakeCompareLLM(FakeLLM):
         }
 
 
-def answer(arm: str, file: ScenarioFile, llm: LLM, budget: int) -> tuple[Sheet, int]:
+def answer(arm: str, file: ScenarioFile, llm: LLM, budget: int) -> tuple[Sheet, list[Step]]:
     s, ev = file.scenario, file.evidence
     if arm == "three-agents":
         case = analyse(s, ev, llm, budget)
-        used = sum(x.input_tokens + x.output_tokens for x in case.steps)
-        return sheet_from(decide(case)), used
+        return sheet_from(decide(case)), case.steps
 
     session = Session(llm, budget)
     brief = {"scenario": s.model_dump(mode="json"), "evidence": dump(ev)}
@@ -155,7 +154,7 @@ def answer(arm: str, file: ScenarioFile, llm: LLM, budget: int) -> tuple[Sheet, 
             Sheet,
             check_sheet,
         )
-        return final, session.tokens
+        return final, session.steps
 
     def check_combined(x: Combined) -> list[str]:
         return check_assumptions(x.assumptions, s, ev) + check_experiments(x.experiments, s)
@@ -169,7 +168,7 @@ def answer(arm: str, file: ScenarioFile, llm: LLM, budget: int) -> tuple[Sheet, 
         check_combined,
     )
     case = _case(file, final.assumptions, final.experiments, session, llm.model)
-    return sheet_from(decide(case)), session.tokens
+    return sheet_from(decide(case)), session.steps
 
 
 def score(x: Sheet, file: ScenarioFile) -> dict[str, bool]:
@@ -198,6 +197,11 @@ def score(x: Sheet, file: ScenarioFile) -> dict[str, bool]:
     return checks
 
 
+def _average(rows: list[dict], field: str, scenario: str | None = None) -> str:
+    values = [r[field] for r in rows if scenario in (None, r["scenario"])]
+    return f"{mean(values):.0%}" if values else "-"
+
+
 def main() -> None:
     settings = Settings()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -215,12 +219,15 @@ def main() -> None:
         row = {"run": run, "scenario": name, "setup": arm}
         try:
             llm = shared or FakeCompareLLM(file)
-            sheet, tokens = answer(arm, file, llm, settings.llm_token_budget)
+            sheet, steps = answer(arm, file, llm, settings.llm_token_budget)
+            tokens = sum(x.input_tokens + x.output_tokens for x in steps)
             row |= {"checks": score(sheet, file), "tokens": tokens}
+            row["provider_faults"] = [f for x in steps for f in x.provider_faults]
             row["answer"] = sheet.model_dump(mode="json")
         except LLMError as e:
-            row |= {"checks": {"status": False}, "tokens": None, "error": str(e)}
-        row["score"] = mean(row["checks"].values())
+            # A provider fault says nothing about answer quality, so it gets no score.
+            row |= {"checks": {}, "tokens": None, "error": str(e)}
+        row["score"] = mean(row["checks"].values()) if row["checks"] else None
         row["seconds"] = round(time.monotonic() - start, 1)
         return row
 
@@ -230,20 +237,22 @@ def main() -> None:
 
     if fake:
         print("FAKE MODE: every setup copies the reference answer. These are not results.\n")
-    print(f"{'setup':<15}{'score':>7}{'tokens':>9}{'seconds':>9}{'failed':>8}  per scenario")
+    print("Score covers finished runs only. Failed runs are counted separately.")
+    print(f"{'setup':<15}{'score':>7}{'finished':>10}{'tokens':>9}{'seconds':>9}  per scenario")
     for arm in ARMS:
         mine = [r for r in rows if r["setup"] == arm]
-        used = [r["tokens"] for r in mine if r["tokens"] is not None]
-        per = " ".join(
-            f"{n}={mean(r['score'] for r in mine if r['scenario'] == n):.0%}" for n in names
-        )
-        print(
-            f"{arm:<15}{mean(r['score'] for r in mine):>7.0%}{mean(used) if used else 0:>9,.0f}"
-            f"{mean(r['seconds'] for r in mine):>9.1f}{sum('error' in r for r in mine):>8}  {per}"
-        )
+        done = [r for r in mine if r["score"] is not None]
+        per = " ".join(f"{n}={_average(done, 'score', n)}" for n in names)
+        finished = f"{len(done)}/{len(mine)}"
+        tokens = f"{mean(r['tokens'] for r in done):,.0f}" if done else "-"
+        seconds = f"{mean(r['seconds'] for r in done):.1f}" if done else "-"
+        score_all = _average(done, "score")
+        print(f"{arm:<15}{score_all:>7}{finished:>10}{tokens:>9}{seconds:>9}  {per}")
     for r in rows:
         if "error" in r:
             print(f"failed: {r['scenario']} / {r['setup']}: {r['error']}")
+        for fault in r.get("provider_faults", []):
+            print(f"retried: {r['scenario']} / {r['setup']}: {fault}")
     if not fake:
         folder = ROOT / "evals" / "results"
         folder.mkdir(parents=True, exist_ok=True)

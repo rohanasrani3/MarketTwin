@@ -1,8 +1,9 @@
 """The only file that talks to a model provider."""
 
 import json
+import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol, TypeVar
 
 import httpx
@@ -19,11 +20,16 @@ class LLMError(RuntimeError):
     pass
 
 
+class TemporaryError(LLMError):
+    """Worth trying again: a timeout, rate limit or provider fault."""
+
+
 @dataclass
 class Reply:
     text: str
     input_tokens: int = 0
     output_tokens: int = 0
+    faults: list[str] = field(default_factory=list)
 
 
 class LLM(Protocol):
@@ -34,6 +40,8 @@ class LLM(Protocol):
 
 class OpenAICompatible:
     """Works with OpenDev and any other OpenAI-compatible endpoint."""
+
+    retry_delay = 2.0
 
     def __init__(self, settings: Settings, transport: httpx.BaseTransport | None = None):
         key = settings.llm_api_key.get_secret_value()
@@ -49,23 +57,68 @@ class OpenAICompatible:
         )
 
     def complete(self, role: str, messages: list[dict[str, str]]) -> Reply:
-        body = {"model": self.model, "messages": messages, **self._limit}
+        faults: list[str] = []
+        for attempt in range(MAX_ATTEMPTS):
+            start = time.monotonic()
+            try:
+                reply = self._stream(role, messages)
+                reply.faults = faults
+                return reply
+            except TemporaryError as e:
+                if attempt == MAX_ATTEMPTS - 1:
+                    raise
+                faults.append(f"{e} after {time.monotonic() - start:.0f}s")
+                time.sleep(self.retry_delay * 2**attempt)
+        raise AssertionError("unreachable")
+
+    def _stream(self, role: str, messages: list[dict[str, str]]) -> Reply:
+        """Stream the reply. OpenDev's proxy drops long requests that send nothing for a while."""
+        body = {
+            "model": self.model,
+            "messages": messages,
+            "stream": True,
+            "stream_options": {"include_usage": True},
+            **self._limit,
+        }
+        reply, finish = Reply(""), None
         try:
-            response = self._client.post("chat/completions", json=body)
+            with self._client.stream("POST", "chat/completions", json=body) as response:
+                if response.is_error:
+                    response.read()
+                    kind = TemporaryError if _is_temporary(response.status_code) else LLMError
+                    raise kind(f"provider returned {response.status_code}{_detail(response)}")
+                for line in response.iter_lines():
+                    if not line.startswith("data:") or line[5:].strip() == "[DONE]":
+                        continue
+                    event = json.loads(line[5:])
+                    if event.get("error"):
+                        raise TemporaryError("provider reported an error during the reply")
+                    if usage := event.get("usage"):
+                        reply.input_tokens = usage.get("prompt_tokens") or 0
+                        reply.output_tokens = usage.get("completion_tokens") or 0
+                    for choice in event.get("choices") or []:
+                        reply.text += (choice.get("delta") or {}).get("content") or ""
+                        finish = choice.get("finish_reason") or finish
         except httpx.HTTPError as e:
-            raise LLMError(f"could not reach the model provider: {type(e).__name__}") from e
-        if response.is_error:
-            raise LLMError(f"provider returned {response.status_code}: {response.text[:300]}")
-        try:
-            data = response.json()
-            choice = data["choices"][0]
-            text = choice["message"]["content"] or ""
-        except (ValueError, KeyError, IndexError, TypeError) as e:
+            raise TemporaryError(f"lost contact with the provider: {type(e).__name__}") from e
+        except (ValueError, AttributeError, TypeError) as e:
             raise LLMError("provider returned an unexpected response format") from e
-        if choice.get("finish_reason") == "length":
+        if finish is None:
+            raise TemporaryError("the provider's reply ended early")
+        if finish == "length":
             raise LLMError(f"{role} reply was cut off. Raise MT_LLM_MAX_TOKENS.")
-        usage = data.get("usage") or {}
-        return Reply(text, usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
+        return reply
+
+
+def _is_temporary(status: int) -> bool:
+    return status in (408, 429) or status >= 500
+
+
+def _detail(response: httpx.Response) -> str:
+    """The provider's own message, without dumping an HTML error page."""
+    if "html" in response.headers.get("content-type", "") or response.text.lstrip()[:1] == "<":
+        return ""
+    return f": {response.text[:300]}"
 
 
 class Session:
@@ -106,6 +159,7 @@ class Session:
                 raise LLMError(f"token budget of {self.token_budget} used up at {role}")
             reply = self.llm.complete(role, messages)
             step.attempts += 1
+            step.provider_faults += reply.faults
             step.input_tokens += reply.input_tokens
             step.output_tokens += reply.output_tokens
             try:

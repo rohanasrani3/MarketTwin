@@ -82,42 +82,70 @@ def test_answer_key_never_reaches_the_first_agent(load):
 
 def provider(settings, handler):
     live = settings.model_copy(update={"llm_api_key": type(settings.llm_api_key)("secret-key")})
-    return OpenAICompatible(live, httpx.MockTransport(handler))
+    llm = OpenAICompatible(live, httpx.MockTransport(handler))
+    llm.retry_delay = 0
+    return llm
 
 
-def test_provider_request_and_usage(settings):
+def stream(*events):
+    lines = [f"data: {json.dumps(e)}\n\n" for e in events]
+    return httpx.Response(200, text="".join(lines) + "data: [DONE]\n\n")
+
+
+def text(content, finish=None):
+    return {"choices": [{"delta": {"content": content}, "finish_reason": finish}]}
+
+
+USAGE = {"choices": [], "usage": {"prompt_tokens": 7, "completion_tokens": 2}}
+
+
+def test_provider_streams_the_reply(settings):
     def handler(request):
         assert str(request.url) == "https://api.openai-next.com/v1/chat/completions"
         assert request.headers["authorization"] == "Bearer secret-key"
         body = json.loads(request.content)
         assert body["model"] == settings.llm_model
-        return httpx.Response(
-            200,
-            json={
-                "choices": [{"message": {"content": "hi"}, "finish_reason": "stop"}],
-                "usage": {"prompt_tokens": 7, "completion_tokens": 2},
-            },
-        )
+        assert body["stream"] is True
+        return stream(text("h"), text("i"), text("", "stop"), USAGE)
 
     assert provider(settings, handler).complete("r", []) == Reply("hi", 7, 2)
 
 
 @pytest.mark.parametrize(
-    ("response", "message"),
+    "first",
     [
-        (httpx.Response(401, text="bad key"), "401"),
-        (httpx.Response(200, text="<html>"), "unexpected response"),
-        (
-            httpx.Response(
-                200, json={"choices": [{"message": {"content": "{"}, "finish_reason": "length"}]}
-            ),
-            "cut off",
-        ),
+        httpx.Response(524, html="<!DOCTYPE html>"),
+        httpx.Response(429, text="slow down"),
+        stream(text("half an ans")),
+        stream({"error": {"message": "overloaded"}}),
     ],
 )
-def test_provider_errors_are_clear(settings, response, message):
+def test_temporary_faults_are_retried(settings, first):
+    replies = [first, stream(text("ok", "stop"))]
+    reply = provider(settings, lambda _: replies.pop(0)).complete("r", [])
+    assert reply.text == "ok"
+    assert len(reply.faults) == 1
+
+
+@pytest.mark.parametrize(
+    ("response", "message", "calls"),
+    [
+        (lambda: httpx.Response(401, text="bad key"), "401: bad key", 1),
+        (lambda: httpx.Response(524, html="<!DOCTYPE html>"), "returned 524$", 3),
+        (lambda: httpx.Response(200, text="data: nonsense\n\n"), "unexpected response", 1),
+        (lambda: stream(text("{", "length")), "cut off", 1),
+    ],
+)
+def test_provider_errors_are_clear(settings, response, message, calls):
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return response()
+
     with pytest.raises(LLMError, match=message) as e:
-        provider(settings, lambda _: response).complete("r", [])
+        provider(settings, handler).complete("r", [])
+    assert len(seen) == calls
     assert "secret-key" not in str(e.value)
 
 

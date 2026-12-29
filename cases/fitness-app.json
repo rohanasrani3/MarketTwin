@@ -1,0 +1,628 @@
+{
+  "scenario": {
+    "id": "fitness-app",
+    "name": "Fitness app",
+    "product": "A coached home-workout app sold as a monthly subscription",
+    "customer": "Office workers aged 25 to 40",
+    "currency": "HK$",
+    "budget": 5000.0,
+    "markets": [
+      {
+        "name": "Hong Kong",
+        "price": 119.0,
+        "reference_price": 119.0
+      },
+      {
+        "name": "Singapore",
+        "price": 105.0,
+        "reference_price": 105.0
+      },
+      {
+        "name": "United Kingdom",
+        "price": 95.0,
+        "reference_price": 95.0
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "hk-cost",
+      "market": "Hong Kong",
+      "claim": "Hosting, coaching time and payment fees came to HK$19 per beta user per month, between HK$15 and HK$24 depending on usage.",
+      "source": "Illustrative: beta cost log",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "hk-ads",
+      "market": "Hong Kong",
+      "claim": "A HK$1,200 ad test at HK$119 a month produced 6 paying sign-ups, about HK$200 each. Weekly results ranged from HK$160 to HK$260.",
+      "source": "Illustrative: founder's ad account",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "hk-setup",
+      "market": "Hong Kong",
+      "claim": "Quotes for app store setup, privacy policy review and insurance total HK$1,000, or up to HK$1,300 with extras.",
+      "source": "Illustrative: supplier quotes",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "hk-survey",
+      "market": "Hong Kong",
+      "claim": "In a survey, 72% of 40 friends said they would 'definitely keep using' the app.",
+      "source": "Illustrative: founder's survey",
+      "url": null,
+      "kind": "proxy",
+      "synthetic": true
+    },
+    {
+      "id": "sg-cost",
+      "market": "Singapore",
+      "claim": "Hosting, coaching and payment fees are priced at HK$22 per user per month.",
+      "source": "Illustrative: supplier price list",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "sg-ads",
+      "market": "Singapore",
+      "claim": "A yoga app paid the equivalent of HK$200 to HK$340 per subscriber, usually about HK$260.",
+      "source": "Illustrative: competitor founder interview",
+      "url": null,
+      "kind": "proxy",
+      "synthetic": true
+    },
+    {
+      "id": "sg-setup",
+      "market": "Singapore",
+      "claim": "Setup and personal data compliance quotes total HK$1,500.",
+      "source": "Illustrative: supplier quotes",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "uk-cost",
+      "market": "United Kingdom",
+      "claim": "Hosting, coaching and payment fees are priced at HK$20 per user per month.",
+      "source": "Illustrative: supplier price list",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "uk-ads",
+      "market": "United Kingdom",
+      "claim": "Fitness apps pay the equivalent of HK$260 to HK$420 per subscriber, usually about HK$320.",
+      "source": "Illustrative: industry report",
+      "url": null,
+      "kind": "proxy",
+      "synthetic": true
+    },
+    {
+      "id": "uk-setup",
+      "market": "United Kingdom",
+      "claim": "Setup, data protection registration and insurance quotes total HK$2,500.",
+      "source": "Illustrative: supplier quotes",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "app-prices",
+      "market": "Hong Kong",
+      "claim": "When similar apps doubled their price, acquisition cost roughly doubled, everywhere they operated.",
+      "source": "Illustrative: pricing case studies",
+      "url": null,
+      "kind": "proxy",
+      "synthetic": true
+    }
+  ],
+  "findings": [
+    {
+      "evidence_id": "hk-cost",
+      "market": "Hong Kong",
+      "key": "variable_cost",
+      "note": "Direct measurement from the beta: HK$19 per user per month, range HK$15 to HK$24 depending on usage. It covers hosting, coaching time and payment fees, so it matches the definition. Beta usage may differ from usage at launch scale."
+    },
+    {
+      "evidence_id": "hk-ads",
+      "market": "Hong Kong",
+      "key": "cac",
+      "note": "Direct test at HK$119, which is the reference price, so it applies to cac as defined. About HK$200 per sign-up, with weekly results from HK$160 to HK$260. The sample is only 6 sign-ups from HK$1,200 of spend, so the figure is noisy. Results from the founder's own ad account were not independently checked."
+    },
+    {
+      "evidence_id": "hk-setup",
+      "market": "Hong Kong",
+      "key": "fixed_cost",
+      "note": "Direct supplier quotes: HK$1,000 for app store setup, privacy policy review and insurance, or up to HK$1,300 with extras. Quotes are not final spend."
+    },
+    {
+      "evidence_id": "hk-survey",
+      "market": "Hong Kong",
+      "key": "lifetime_months",
+      "note": "Weak proxy. 72% of 40 friends said they would 'definitely keep using' the app. The sample is small and made up of the founder's friends, who are likely biased. It records stated intent, not actual payment behavior, and gives no number of months. It does not measure how long customers keep paying, so lifetime_months has no solid evidence in any market."
+    },
+    {
+      "evidence_id": "sg-cost",
+      "market": "Singapore",
+      "key": "variable_cost",
+      "note": "Direct supplier price list: HK$22 per user per month for hosting, coaching and payment fees. This is a quoted price, not a measured cost. It is higher than the Hong Kong beta figure of HK$19 (range HK$15 to HK$24), which is within the Hong Kong range."
+    },
+    {
+      "evidence_id": "sg-ads",
+      "market": "Singapore",
+      "key": "cac",
+      "note": "Weak proxy from an interview with a competitor founder about a yoga app, which is a different product. Reported HK$200 to HK$340 per subscriber, usually about HK$260. The price the yoga app charged is not given, so it is unclear whether this applies at the reference price. The founder may have reasons to misstate the figures."
+    },
+    {
+      "evidence_id": "sg-setup",
+      "market": "Singapore",
+      "key": "fixed_cost",
+      "note": "Direct supplier quotes: HK$1,500 for setup and personal data compliance. No range is given and the quote is not final spend."
+    },
+    {
+      "evidence_id": "uk-cost",
+      "market": "United Kingdom",
+      "key": "variable_cost",
+      "note": "Direct supplier price list: HK$20 per user per month for hosting, coaching and payment fees. This is a quoted price, not a measured cost, and no UK usage data supports it."
+    },
+    {
+      "evidence_id": "uk-ads",
+      "market": "United Kingdom",
+      "key": "cac",
+      "note": "Weak proxy from an industry report on fitness apps in general. Reported HK$260 to HK$420 per subscriber, usually about HK$320. It describes other apps, not this product. The report does not say what price those apps charged, so it is unclear whether the figure applies at the reference price."
+    },
+    {
+      "evidence_id": "uk-setup",
+      "market": "United Kingdom",
+      "key": "fixed_cost",
+      "note": "Direct supplier quotes: HK$2,500 for setup, data protection registration and insurance. It is the highest setup quote of the three markets. No range is given and the quote is not final spend."
+    },
+    {
+      "evidence_id": "app-prices",
+      "market": "Hong Kong",
+      "key": "price_sensitivity",
+      "note": "Weak proxy from case studies of similar apps, not this product. When those apps doubled their price, acquisition cost roughly doubled, which matches a sensitivity of 1 as the scenario defines it. The evidence is tagged to Hong Kong but says 'everywhere they operated'. It comes from large price changes, not the small price gaps between these markets. It conflicts with none of the other evidence, but no direct price test supports it."
+    },
+    {
+      "evidence_id": "app-prices",
+      "market": "Singapore",
+      "key": "price_sensitivity",
+      "note": "Weak proxy from case studies of similar apps. Doubling the price roughly doubled acquisition cost 'everywhere they operated', which the case studies do not tie to Singapore specifically. No Singapore price test exists for this product."
+    },
+    {
+      "evidence_id": "app-prices",
+      "market": "United Kingdom",
+      "key": "price_sensitivity",
+      "note": "Weak proxy from case studies of similar apps. Doubling the price roughly doubled acquisition cost 'everywhere they operated', which the case studies do not tie to the United Kingdom specifically. No UK price test exists for this product."
+    }
+  ],
+  "assumptions": [
+    {
+      "market": "Hong Kong",
+      "key": "variable_cost",
+      "low": 15.0,
+      "base": 19.0,
+      "high": 24.0,
+      "evidence_ids": [
+        "hk-cost"
+      ],
+      "rationale": "Measured in the beta at HK$19 per user per month, with a range of HK$15 to HK$24. Usage at launch scale may differ from beta usage."
+    },
+    {
+      "market": "Hong Kong",
+      "key": "cac",
+      "low": 150.0,
+      "base": 200.0,
+      "high": 400.0,
+      "evidence_ids": [
+        "hk-ads"
+      ],
+      "rationale": "The ad test at the reference price gave about HK$200 per sign-up, with weekly results from HK$160 to HK$260. It rests on only 6 sign-ups from the founder's own unchecked ad account, so the plausible range is much wider than the weekly spread. I raised the high to HK$400 for that reason."
+    },
+    {
+      "market": "Hong Kong",
+      "key": "lifetime_months",
+      "low": 1.0,
+      "base": 5.0,
+      "high": 10.0,
+      "evidence_ids": [],
+      "rationale": "Guess. The survey of friends measures stated intent, not payment behavior, and gives no number of months. No evidence supports these figures, including the base of 5. The low is 1 month because customers may cancel after the first payment. Replace these numbers once real renewal data exists."
+    },
+    {
+      "market": "Hong Kong",
+      "key": "fixed_cost",
+      "low": 1000.0,
+      "base": 1000.0,
+      "high": 1300.0,
+      "evidence_ids": [
+        "hk-setup"
+      ],
+      "rationale": "Supplier quotes total HK$1,000, or up to HK$1,300 with extras. Quotes are not final spend."
+    },
+    {
+      "market": "Hong Kong",
+      "key": "price_sensitivity",
+      "low": 0.5,
+      "base": 1.0,
+      "high": 1.5,
+      "evidence_ids": [
+        "app-prices"
+      ],
+      "rationale": "Case studies of similar apps show acquisition cost roughly doubling when price doubled, which matches a sensitivity of 1. The evidence is a weak proxy from large price changes. The low and high are my own spread around it."
+    },
+    {
+      "market": "Singapore",
+      "key": "variable_cost",
+      "low": 18.0,
+      "base": 22.0,
+      "high": 26.0,
+      "evidence_ids": [
+        "sg-cost"
+      ],
+      "rationale": "The supplier price list quotes HK$22 per user per month. This is a quoted price, not a measured cost. The low and high are my own spread, informed by the Hong Kong beta range of HK$15 to HK$24."
+    },
+    {
+      "market": "Singapore",
+      "key": "cac",
+      "low": 200.0,
+      "base": 260.0,
+      "high": 380.0,
+      "evidence_ids": [
+        "sg-ads"
+      ],
+      "rationale": "A competitor's yoga app reported HK$200 to HK$340 per subscriber, usually about HK$260. It is a different product at an unknown price, and the source may misstate figures. I set the high above the reported range for that reason."
+    },
+    {
+      "market": "Singapore",
+      "key": "lifetime_months",
+      "low": 1.0,
+      "base": 5.0,
+      "high": 10.0,
+      "evidence_ids": [],
+      "rationale": "Guess. No evidence measures how long customers keep paying in any market, so the base of 5 is not a finding. The low is 1 month because customers may cancel after the first payment. Replace these numbers once real renewal data exists."
+    },
+    {
+      "market": "Singapore",
+      "key": "fixed_cost",
+      "low": 1500.0,
+      "base": 1500.0,
+      "high": 1800.0,
+      "evidence_ids": [
+        "sg-setup"
+      ],
+      "rationale": "Supplier quotes total HK$1,500 with no range. The high of HK$1,800 is my guess for overruns, since quotes are not final spend."
+    },
+    {
+      "market": "Singapore",
+      "key": "price_sensitivity",
+      "low": 0.5,
+      "base": 1.0,
+      "high": 1.5,
+      "evidence_ids": [
+        "app-prices"
+      ],
+      "rationale": "Weak proxy from case studies of similar apps. It is not tied to Singapore, and no price test exists for this product. The low and high are my own spread around 1."
+    },
+    {
+      "market": "United Kingdom",
+      "key": "variable_cost",
+      "low": 17.0,
+      "base": 20.0,
+      "high": 25.0,
+      "evidence_ids": [
+        "uk-cost"
+      ],
+      "rationale": "The supplier price list quotes HK$20 per user per month. This is a quoted price with no UK usage data. The low and high are my own spread, informed by the Hong Kong beta range."
+    },
+    {
+      "market": "United Kingdom",
+      "key": "cac",
+      "low": 260.0,
+      "base": 320.0,
+      "high": 420.0,
+      "evidence_ids": [
+        "uk-ads"
+      ],
+      "rationale": "An industry report on fitness apps in general gives HK$260 to HK$420 per subscriber, usually about HK$320. It describes other apps at an unstated price, so it is a weak proxy for this product."
+    },
+    {
+      "market": "United Kingdom",
+      "key": "lifetime_months",
+      "low": 1.0,
+      "base": 5.0,
+      "high": 10.0,
+      "evidence_ids": [],
+      "rationale": "Guess. No evidence measures how long customers keep paying in any market, so the base of 5 is not a finding. The low is 1 month because customers may cancel after the first payment. Replace these numbers once real renewal data exists."
+    },
+    {
+      "market": "United Kingdom",
+      "key": "fixed_cost",
+      "low": 2500.0,
+      "base": 2500.0,
+      "high": 3000.0,
+      "evidence_ids": [
+        "uk-setup"
+      ],
+      "rationale": "Supplier quotes total HK$2,500 with no range. The high of HK$3,000 is my guess for overruns, since quotes are not final spend."
+    },
+    {
+      "market": "United Kingdom",
+      "key": "price_sensitivity",
+      "low": 0.5,
+      "base": 1.0,
+      "high": 1.5,
+      "evidence_ids": [
+        "app-prices"
+      ],
+      "rationale": "Weak proxy from case studies of similar apps. It is not tied to the United Kingdom, and no price test exists for this product. The low and high are my own spread around 1."
+    }
+  ],
+  "challenges": [
+    {
+      "market": "Hong Kong",
+      "key": "lifetime_months",
+      "issue": "No evidence supports this number. The 72% 'definitely keep using' figure comes from 40 friends and records stated intent, so it correctly isn't cited. The engine finds Hong Kong's return turns negative below about 2.5 months, so the whole result depends on a guess. The assumption's low of 2 months also doesn't match the 1 month the engine used. Set low to 1 month and treat the base of 5 as unsupported until real renewals are observed.",
+      "needs_revision": true
+    },
+    {
+      "market": "Singapore",
+      "key": "lifetime_months",
+      "issue": "A pure guess with no evidence in any market. Singapore's return flips negative at about 4.5 months, just under the base of 5, and the engine puts a 34% chance on falling below that. The low should be 1 month, not 2, to match the engine's range. Don't read the base of 5 as a finding.",
+      "needs_revision": true
+    },
+    {
+      "market": "United Kingdom",
+      "key": "lifetime_months",
+      "issue": "A pure guess with no evidence. The UK return is already negative at the base case and only turns positive at about 8.5 months, so the UK looks poor unless retention is far above the guess. The low should be 1 month to match the engine's range.",
+      "needs_revision": true
+    },
+    {
+      "market": "Hong Kong",
+      "key": "cac",
+      "issue": "This is the only direct CAC measure, but it rests on 6 sign-ups. With a count that small, the plausible CAC range is much wider than the weekly spread of HK$160 to HK$260. A high of HK$300 is too narrow, and HK$400 is more defensible. The ad account is the founder's own and wasn't independently checked.",
+      "needs_revision": true
+    },
+    {
+      "market": "Singapore",
+      "key": "cac",
+      "issue": "The figure comes from a competitor founder describing a yoga app at an unknown price, which is a different product and a source with reasons to misstate. The return flips negative at a CAC of about HK$290, only 12% above the base of HK$260, so this assumption can decide whether Singapore works. The range is reasonable, but the evidence is weak and needs a direct test.",
+      "needs_revision": false
+    },
+    {
+      "market": "United Kingdom",
+      "key": "cac",
+      "issue": "The figure comes from an industry report on other fitness apps at an unstated price. It is a weak proxy, but UK returns are negative even at the low CAC, so the weakness doesn't change the UK outcome.",
+      "needs_revision": false
+    },
+    {
+      "market": "Hong Kong",
+      "key": "variable_cost",
+      "issue": "This is a direct beta measurement, which is good evidence. Beta usage may not match launch usage. The log doesn't say whether payment fees include app store commission, so confirm which sales channel the fees reflect. The range of HK$15 to HK$24 is acceptable.",
+      "needs_revision": false
+    },
+    {
+      "market": "Singapore",
+      "key": "variable_cost",
+      "issue": "This is a quoted supplier price, not measured usage. Check whether the quote covers app store commission and whether Singapore GST affects net revenue per user. The model doesn't capture either. The range is acceptable.",
+      "needs_revision": false
+    },
+    {
+      "market": "United Kingdom",
+      "key": "variable_cost",
+      "issue": "This is a quoted supplier price with no UK usage data. UK VAT on digital subscriptions and app store commission may reduce the net price per user and aren't in the model. The range is acceptable, but confirm what the quote includes.",
+      "needs_revision": false
+    },
+    {
+      "market": "United Kingdom",
+      "key": "fixed_cost",
+      "issue": "This is the highest setup quote of the three markets and it has no range. The high of HK$3,000 is the founder's own guess for overruns. Even at HK$2,500, setup uses half the budget before any ad spend, which worsens the UK result.",
+      "needs_revision": false
+    },
+    {
+      "market": "Hong Kong",
+      "key": "price_sensitivity",
+      "issue": "The evidence comes from large price changes in other apps and is only a weak proxy. It has no effect on the current results because every market is priced at its reference price. It matters only if the founder changes prices, and it would then be extrapolated beyond the size of the price changes in the case studies.",
+      "needs_revision": false
+    },
+    {
+      "market": "Singapore",
+      "key": "price_sensitivity",
+      "issue": "The case studies say 'everywhere they operated' and aren't tied to Singapore. This has no effect while price equals the reference price, but it matters if prices change. The 0.5 to 1.5 range is the founder's own spread.",
+      "needs_revision": false
+    },
+    {
+      "market": "United Kingdom",
+      "key": "price_sensitivity",
+      "issue": "The case studies aren't tied to the UK, and no UK price test exists. This has no effect at the reference price. The 0.5 to 1.5 range is the founder's own spread.",
+      "needs_revision": false
+    }
+  ],
+  "experiments": [
+    {
+      "id": "exp-hk-variable-cost",
+      "market": "Hong Kong",
+      "key": "variable_cost",
+      "name": "Extend beta cost log to 30 users",
+      "method": "Grow the beta to about 30 users for 4 weeks. Log coach minutes, hosting invoices and actual payment fees per user. Record whether payments go through the web or an app store, and calculate cost per user per month and its spread.",
+      "cost": 300.0,
+      "days": 28,
+      "reliability": 0.75
+    },
+    {
+      "id": "exp-hk-cac",
+      "market": "Hong Kong",
+      "key": "cac",
+      "name": "Repeat HK ad test for two weeks",
+      "method": "Run the same ads and landing page at HK$119 for 14 days with HK$1,200 of spend. Count paid sign-ups only and combine the results with the first test to get about 12 sign-ups.",
+      "cost": 1200.0,
+      "days": 14,
+      "reliability": 0.5
+    },
+    {
+      "id": "exp-hk-lifetime",
+      "market": "Hong Kong",
+      "key": "lifetime_months",
+      "name": "Paid renewal test with beta users",
+      "method": "Convert existing beta users to paying at HK$119 a month. Track how many pay for months 2 and 3 and fit a retention curve. Use real payments, not intent. Budget covers payment fees and coach time.",
+      "cost": 500.0,
+      "days": 90,
+      "reliability": 0.6
+    },
+    {
+      "id": "exp-hk-fixed-cost",
+      "market": "Hong Kong",
+      "key": "fixed_cost",
+      "name": "Get fixed-price written quotes",
+      "method": "Ask each supplier for a fixed-price quote that lists exactly what is included and which extras are optional. Confirm the total in writing before any spend.",
+      "cost": 100.0,
+      "days": 5,
+      "reliability": 0.8
+    },
+    {
+      "id": "exp-hk-price-sensitivity",
+      "market": "Hong Kong",
+      "key": "price_sensitivity",
+      "name": "Two-price ad test, HK$119 vs HK$149",
+      "method": "Send equal ad traffic (HK$400 per arm) to two landing pages with different prices. Compare cost per checkout start and cost per paid sign-up. Run it only if the founder is considering a price other than HK$119. The sample is small, so use the checkout-start ratio to estimate sensitivity.",
+      "cost": 800.0,
+      "days": 10,
+      "reliability": 0.4
+    },
+    {
+      "id": "exp-sg-variable-cost",
+      "market": "Singapore",
+      "key": "variable_cost",
+      "name": "Binding supplier quote with usage tiers",
+      "method": "Ask the supplier for a written quote that lists hosting, coaching and payment fees by usage tier. State whether app store commission and GST are included. Apply the Hong Kong beta usage logs to the tiers to estimate cost per user.",
+      "cost": 100.0,
+      "days": 5,
+      "reliability": 0.7
+    },
+    {
+      "id": "exp-sg-cac",
+      "market": "Singapore",
+      "key": "cac",
+      "name": "Singapore paid sign-up ad test",
+      "method": "Run ads aimed at Singapore office workers to a landing page at HK$105 equivalent with a real payment step. Spend HK$1,000 over 14 days. Measure cost per paid sign-up and cost per checkout start, and compare both with the Hong Kong results. A small sample can't separate HK$260 from HK$290, so read it as a direction.",
+      "cost": 1000.0,
+      "days": 14,
+      "reliability": 0.45
+    },
+    {
+      "id": "exp-sg-lifetime",
+      "market": "Singapore",
+      "key": "lifetime_months",
+      "name": "Singapore paid pilot cohort",
+      "method": "Recruit about 10 Singapore users who aren't friends, through running or fitness communities. Charge them the real price for 3 months. Track renewals at months 2 and 3. Budget covers coach time and payment fees.",
+      "cost": 800.0,
+      "days": 90,
+      "reliability": 0.45
+    },
+    {
+      "id": "exp-sg-fixed-cost",
+      "market": "Singapore",
+      "key": "fixed_cost",
+      "name": "Compliance consult and fixed quote",
+      "method": "Book a short consultation with a Singapore data protection adviser. Confirm the exact requirements and get a fixed-price quote with a cap on extras. Compare it with the HK$1,500 quote.",
+      "cost": 300.0,
+      "days": 7,
+      "reliability": 0.8
+    },
+    {
+      "id": "exp-sg-price-sensitivity",
+      "market": "Singapore",
+      "key": "price_sensitivity",
+      "name": "Two-price ad test in Singapore",
+      "method": "Send equal ad traffic (HK$400 per arm) to landing pages at the reference price and about 25% above it. Compare cost per checkout start and cost per paid sign-up. Run it only if the founder is considering a different price.",
+      "cost": 800.0,
+      "days": 10,
+      "reliability": 0.4
+    },
+    {
+      "id": "exp-uk-variable-cost",
+      "market": "United Kingdom",
+      "key": "variable_cost",
+      "name": "Binding UK quote including VAT and fees",
+      "method": "Ask the supplier for a written quote with usage tiers for UK payments. State whether VAT, app store commission and card fees are included. Apply the Hong Kong beta usage logs to estimate net cost and net revenue per user.",
+      "cost": 100.0,
+      "days": 5,
+      "reliability": 0.7
+    },
+    {
+      "id": "exp-uk-cac",
+      "market": "United Kingdom",
+      "key": "cac",
+      "name": "UK paid sign-up ad test",
+      "method": "Run ads aimed at UK office workers to a landing page at the HK$95 equivalent with a real payment step. Spend HK$1,000 over 14 days. Measure cost per paid sign-up and cost per checkout start. Compare with Hong Kong to see whether UK CAC runs 50% or more higher. A small sample gives direction only.",
+      "cost": 1000.0,
+      "days": 14,
+      "reliability": 0.4
+    },
+    {
+      "id": "exp-uk-lifetime",
+      "market": "United Kingdom",
+      "key": "lifetime_months",
+      "name": "UK paid pilot cohort",
+      "method": "Recruit about 10 UK users who aren't friends, through online fitness communities. Charge them the real price for 3 months. Track renewals at months 2 and 3. Budget covers coach time and payment fees.",
+      "cost": 900.0,
+      "days": 90,
+      "reliability": 0.45
+    },
+    {
+      "id": "exp-uk-fixed-cost",
+      "market": "United Kingdom",
+      "key": "fixed_cost",
+      "name": "Confirm UK registration and insurance costs",
+      "method": "Check the official data protection registration fee. Get a fixed-price insurance quote and a short adviser consult on UK requirements. Aim to cut or defer items to reduce the HK$2,500 total.",
+      "cost": 400.0,
+      "days": 7,
+      "reliability": 0.8
+    },
+    {
+      "id": "exp-uk-price-sensitivity",
+      "market": "United Kingdom",
+      "key": "price_sensitivity",
+      "name": "Two-price ad test in the UK",
+      "method": "Send equal ad traffic (HK$400 per arm) to landing pages at the reference price and about 25% above it. Compare cost per checkout start and cost per paid sign-up. Run it only if the founder is considering a different price.",
+      "cost": 800.0,
+      "days": 10,
+      "reliability": 0.4
+    }
+  ],
+  "steps": [
+    {
+      "role": "researcher",
+      "input_tokens": 3110,
+      "output_tokens": 1695,
+      "attempts": 1
+    },
+    {
+      "role": "analyst",
+      "input_tokens": 5197,
+      "output_tokens": 1582,
+      "attempts": 1
+    },
+    {
+      "role": "reviewer",
+      "input_tokens": 9114,
+      "output_tokens": 4022,
+      "attempts": 1
+    },
+    {
+      "role": "analyst-revision",
+      "input_tokens": 8116,
+      "output_tokens": 1836,
+      "attempts": 1
+    }
+  ],
+  "model": "claude-sonnet-5-5"
+}

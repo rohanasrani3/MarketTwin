@@ -121,6 +121,7 @@ class Step(Strict):
     input_tokens: int = 0
     output_tokens: int = 0
     attempts: int = 1
+    provider_faults: list[str] = []  # timeouts and the like that were retried
 
 
 class Case(Strict):
