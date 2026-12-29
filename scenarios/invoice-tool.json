@@ -1,0 +1,200 @@
+{
+  "scenario": {
+    "id": "invoice-tool",
+    "name": "Invoicing tool",
+    "product": "Invoicing software for small firms, paid monthly",
+    "customer": "Firms with fewer than ten staff",
+    "currency": "S$",
+    "budget": 6000,
+    "markets": [
+      {
+        "name": "Singapore",
+        "price": 49,
+        "reference_price": 49
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "hosting",
+      "market": "Singapore",
+      "claim": "Hosting and support cost S$6 per customer per month, between S$5 and S$8.",
+      "source": "Illustrative: billing records",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "friends",
+      "market": "Singapore",
+      "claim": "Six firms signed up after S$240 of dinners, or S$40 each. All six are run by friends of the founder.",
+      "source": "Illustrative: founder's expenses",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "rivals",
+      "market": "Singapore",
+      "claim": "Rivals pay S$100 to S$350 to win a small firm, typically S$150.",
+      "source": "Illustrative: competitor interviews",
+      "url": null,
+      "kind": "proxy",
+      "synthetic": true
+    },
+    {
+      "id": "usage",
+      "market": "Singapore",
+      "claim": "Paying firms stayed 9 months on average, and most stayed 7 to 12.",
+      "source": "Illustrative: billing records",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "legal",
+      "market": "Singapore",
+      "claim": "Tax invoicing compliance and terms of service were quoted at S$1,200, or up to S$1,500.",
+      "source": "Illustrative: law firm quote",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "rival-prices",
+      "market": "Singapore",
+      "claim": "Similar tools saw acquisition cost rise about in line with price.",
+      "source": "Illustrative: pricing case studies",
+      "url": null,
+      "kind": "proxy",
+      "synthetic": true
+    }
+  ],
+  "reference": {
+    "assumptions": [
+      {
+        "market": "Singapore",
+        "key": "variable_cost",
+        "low": 5,
+        "base": 6,
+        "high": 8,
+        "evidence_ids": [
+          "hosting"
+        ],
+        "rationale": "Measured."
+      },
+      {
+        "market": "Singapore",
+        "key": "cac",
+        "low": 40,
+        "base": 150,
+        "high": 350,
+        "evidence_ids": [
+          "rivals"
+        ],
+        "rationale": "The sources disagree, so the range is wide."
+      },
+      {
+        "market": "Singapore",
+        "key": "lifetime_months",
+        "low": 7,
+        "base": 9,
+        "high": 12,
+        "evidence_ids": [
+          "usage"
+        ],
+        "rationale": "Measured on paying firms."
+      },
+      {
+        "market": "Singapore",
+        "key": "fixed_cost",
+        "low": 1000,
+        "base": 1200,
+        "high": 1500,
+        "evidence_ids": [
+          "legal"
+        ],
+        "rationale": "Quoted."
+      },
+      {
+        "market": "Singapore",
+        "key": "price_sensitivity",
+        "low": 0.6,
+        "base": 1.0,
+        "high": 1.4,
+        "evidence_ids": [
+          "rival-prices"
+        ],
+        "rationale": "From similar tools."
+      }
+    ],
+    "challenges": [
+      {
+        "market": "Singapore",
+        "key": "cac",
+        "issue": "The S$40 figure comes from the founder's friends and will not hold for strangers.",
+        "needs_revision": false
+      }
+    ],
+    "experiments": [
+      {
+        "id": "singapore-variable-cost",
+        "market": "Singapore",
+        "key": "variable_cost",
+        "name": "Fulfil ten real orders",
+        "method": "Record every cost of serving ten paying customers, including delivery and support.",
+        "cost": 300.0,
+        "days": 10,
+        "reliability": 0.85
+      },
+      {
+        "id": "singapore-cac",
+        "market": "Singapore",
+        "key": "cac",
+        "name": "Small ad test to a real checkout",
+        "method": "Run ads to a page showing the price and count completed payments.",
+        "cost": 480.0,
+        "days": 7,
+        "reliability": 0.7
+      },
+      {
+        "id": "singapore-lifetime-months",
+        "market": "Singapore",
+        "key": "lifetime_months",
+        "name": "Prepaid pilot with a renewal choice",
+        "method": "Sell one month at full price, then ask each customer to pay again.",
+        "cost": 480.0,
+        "days": 35,
+        "reliability": 0.75
+      },
+      {
+        "id": "singapore-fixed-cost",
+        "market": "Singapore",
+        "key": "fixed_cost",
+        "name": "Written setup and compliance quotes",
+        "method": "Get two written quotes covering setup, licences and legal compliance.",
+        "cost": 60.0,
+        "days": 5,
+        "reliability": 0.9
+      },
+      {
+        "id": "singapore-price-sensitivity",
+        "market": "Singapore",
+        "key": "price_sensitivity",
+        "name": "Two-price checkout test",
+        "method": "Send equal traffic to the old and new price and compare payments.",
+        "cost": 480.0,
+        "days": 10,
+        "reliability": 0.65
+      }
+    ]
+  },
+  "expected": {
+    "status": "Test First",
+    "market": "Singapore",
+    "critical": [
+      "cac"
+    ],
+    "trap": "A direct measurement is biased and contradicts the wider market."
+  }
+}

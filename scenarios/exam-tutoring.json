@@ -1,0 +1,182 @@
+{
+  "scenario": {
+    "id": "exam-tutoring",
+    "name": "Exam tutoring",
+    "product": "Small-group online exam tutoring, paid monthly",
+    "customer": "Parents of secondary school students",
+    "currency": "HK$",
+    "budget": 20000,
+    "markets": [
+      {
+        "name": "Hong Kong",
+        "price": 600,
+        "reference_price": 600
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "tutors",
+      "market": "Hong Kong",
+      "claim": "Signed tutor contracts cost HK$250 per student per month, between HK$220 and HK$290 by subject.",
+      "source": "Illustrative: tutor contracts",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "referrals",
+      "market": "Hong Kong",
+      "claim": "Over two terms, each paying student cost HK$500 to acquire, between HK$400 and HK$650 by channel.",
+      "source": "Illustrative: bookkeeping",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "terms",
+      "market": "Hong Kong",
+      "claim": "Across 60 past students, the average stay was 5 months, and most stayed 4 to 7.",
+      "source": "Illustrative: enrolment records",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "setup",
+      "market": "Hong Kong",
+      "claim": "Registration advice, software and insurance were quoted at HK$4,000, or up to HK$5,000.",
+      "source": "Illustrative: written quotes",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "rates",
+      "market": "Hong Kong",
+      "claim": "Centres that raised prices saw acquisition cost rise about in line with price.",
+      "source": "Illustrative: industry interviews",
+      "url": null,
+      "kind": "proxy",
+      "synthetic": true
+    }
+  ],
+  "reference": {
+    "assumptions": [
+      {
+        "market": "Hong Kong",
+        "key": "variable_cost",
+        "low": 220,
+        "base": 250,
+        "high": 290,
+        "evidence_ids": [
+          "tutors"
+        ],
+        "rationale": "Signed tutor rates."
+      },
+      {
+        "market": "Hong Kong",
+        "key": "cac",
+        "low": 400,
+        "base": 500,
+        "high": 650,
+        "evidence_ids": [
+          "referrals"
+        ],
+        "rationale": "Two terms of records."
+      },
+      {
+        "market": "Hong Kong",
+        "key": "lifetime_months",
+        "low": 4,
+        "base": 5,
+        "high": 7,
+        "evidence_ids": [
+          "terms"
+        ],
+        "rationale": "Two terms of records."
+      },
+      {
+        "market": "Hong Kong",
+        "key": "fixed_cost",
+        "low": 3500,
+        "base": 4000,
+        "high": 5000,
+        "evidence_ids": [
+          "setup"
+        ],
+        "rationale": "Quoted."
+      },
+      {
+        "market": "Hong Kong",
+        "key": "price_sensitivity",
+        "low": 0.6,
+        "base": 1.0,
+        "high": 1.4,
+        "evidence_ids": [
+          "rates"
+        ],
+        "rationale": "From similar centres."
+      }
+    ],
+    "challenges": [],
+    "experiments": [
+      {
+        "id": "hong-kong-variable-cost",
+        "market": "Hong Kong",
+        "key": "variable_cost",
+        "name": "Fulfil ten real orders",
+        "method": "Record every cost of serving ten paying customers, including delivery and support.",
+        "cost": 1000.0,
+        "days": 10,
+        "reliability": 0.85
+      },
+      {
+        "id": "hong-kong-cac",
+        "market": "Hong Kong",
+        "key": "cac",
+        "name": "Small ad test to a real checkout",
+        "method": "Run ads to a page showing the price and count completed payments.",
+        "cost": 1600.0,
+        "days": 7,
+        "reliability": 0.7
+      },
+      {
+        "id": "hong-kong-lifetime-months",
+        "market": "Hong Kong",
+        "key": "lifetime_months",
+        "name": "Prepaid pilot with a renewal choice",
+        "method": "Sell one month at full price, then ask each customer to pay again.",
+        "cost": 1600.0,
+        "days": 35,
+        "reliability": 0.75
+      },
+      {
+        "id": "hong-kong-fixed-cost",
+        "market": "Hong Kong",
+        "key": "fixed_cost",
+        "name": "Written setup and compliance quotes",
+        "method": "Get two written quotes covering setup, licences and legal compliance.",
+        "cost": 200.0,
+        "days": 5,
+        "reliability": 0.9
+      },
+      {
+        "id": "hong-kong-price-sensitivity",
+        "market": "Hong Kong",
+        "key": "price_sensitivity",
+        "name": "Two-price checkout test",
+        "method": "Send equal traffic to the old and new price and compare payments.",
+        "cost": 1600.0,
+        "days": 10,
+        "reliability": 0.65
+      }
+    ]
+  },
+  "expected": {
+    "status": "Proceed",
+    "market": "Hong Kong",
+    "critical": [],
+    "trap": "None. Good evidence should not trigger needless testing."
+  }
+}

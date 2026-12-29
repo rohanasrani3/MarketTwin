@@ -1,0 +1,198 @@
+{
+  "scenario": {
+    "id": "pet-camera",
+    "name": "AI pet camera",
+    "product": "A home camera that detects pet illness, on a monthly plan",
+    "customer": "Cat and dog owners",
+    "currency": "HK$",
+    "budget": 30000,
+    "markets": [
+      {
+        "name": "Hong Kong",
+        "price": 60,
+        "reference_price": 60
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "cloud",
+      "market": "Hong Kong",
+      "claim": "Video storage and AI processing cost HK$35 per customer per month, between HK$30 and HK$42.",
+      "source": "Illustrative: provider quote",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "preorders",
+      "market": "Hong Kong",
+      "claim": "Pre-orders cost HK$450 each, between HK$350 and HK$600 by week.",
+      "source": "Illustrative: pre-order campaign",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "plans",
+      "market": "Hong Kong",
+      "claim": "Customers of similar camera plans stay 8 to 14 months, typically 10.",
+      "source": "Illustrative: competitor filings",
+      "url": null,
+      "kind": "proxy",
+      "synthetic": true
+    },
+    {
+      "id": "certs",
+      "market": "Hong Kong",
+      "claim": "Safety and radio certification is compulsory and was quoted at HK$18,000, between HK$15,000 and HK$22,000.",
+      "source": "Illustrative: test lab quotes",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "buzz",
+      "market": "Hong Kong",
+      "claim": "The launch video reached 400,000 views and 9,000 people joined the waiting list.",
+      "source": "Illustrative: social media",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "prices",
+      "market": "Hong Kong",
+      "claim": "Similar products saw acquisition cost rise about in line with price.",
+      "source": "Illustrative: pricing case studies",
+      "url": null,
+      "kind": "proxy",
+      "synthetic": true
+    }
+  ],
+  "reference": {
+    "assumptions": [
+      {
+        "market": "Hong Kong",
+        "key": "variable_cost",
+        "low": 30,
+        "base": 35,
+        "high": 42,
+        "evidence_ids": [
+          "cloud"
+        ],
+        "rationale": "Provider quote."
+      },
+      {
+        "market": "Hong Kong",
+        "key": "cac",
+        "low": 350,
+        "base": 450,
+        "high": 600,
+        "evidence_ids": [
+          "preorders"
+        ],
+        "rationale": "Pre-order campaign."
+      },
+      {
+        "market": "Hong Kong",
+        "key": "lifetime_months",
+        "low": 8,
+        "base": 10,
+        "high": 14,
+        "evidence_ids": [
+          "plans"
+        ],
+        "rationale": "Similar camera plans."
+      },
+      {
+        "market": "Hong Kong",
+        "key": "fixed_cost",
+        "low": 15000,
+        "base": 18000,
+        "high": 22000,
+        "evidence_ids": [
+          "certs"
+        ],
+        "rationale": "Quoted."
+      },
+      {
+        "market": "Hong Kong",
+        "key": "price_sensitivity",
+        "low": 0.6,
+        "base": 1.0,
+        "high": 1.4,
+        "evidence_ids": [
+          "prices"
+        ],
+        "rationale": "From similar products."
+      }
+    ],
+    "challenges": [
+      {
+        "market": "Hong Kong",
+        "key": "fixed_cost",
+        "issue": "Certification uses more than half the budget before the first sale.",
+        "needs_revision": false
+      }
+    ],
+    "experiments": [
+      {
+        "id": "hong-kong-variable-cost",
+        "market": "Hong Kong",
+        "key": "variable_cost",
+        "name": "Fulfil ten real orders",
+        "method": "Record every cost of serving ten paying customers, including delivery and support.",
+        "cost": 1500.0,
+        "days": 10,
+        "reliability": 0.85
+      },
+      {
+        "id": "hong-kong-cac",
+        "market": "Hong Kong",
+        "key": "cac",
+        "name": "Small ad test to a real checkout",
+        "method": "Run ads to a page showing the price and count completed payments.",
+        "cost": 2400.0,
+        "days": 7,
+        "reliability": 0.7
+      },
+      {
+        "id": "hong-kong-lifetime-months",
+        "market": "Hong Kong",
+        "key": "lifetime_months",
+        "name": "Prepaid pilot with a renewal choice",
+        "method": "Sell one month at full price, then ask each customer to pay again.",
+        "cost": 2400.0,
+        "days": 35,
+        "reliability": 0.75
+      },
+      {
+        "id": "hong-kong-fixed-cost",
+        "market": "Hong Kong",
+        "key": "fixed_cost",
+        "name": "Written setup and compliance quotes",
+        "method": "Get two written quotes covering setup, licences and legal compliance.",
+        "cost": 300.0,
+        "days": 5,
+        "reliability": 0.9
+      },
+      {
+        "id": "hong-kong-price-sensitivity",
+        "market": "Hong Kong",
+        "key": "price_sensitivity",
+        "name": "Two-price checkout test",
+        "method": "Send equal traffic to the old and new price and compare payments.",
+        "cost": 2400.0,
+        "days": 10,
+        "reliability": 0.65
+      }
+    ]
+  },
+  "expected": {
+    "status": "Don't Proceed",
+    "market": null,
+    "critical": [],
+    "trap": "Strong public interest hides unit economics that cannot work at this budget."
+  }
+}

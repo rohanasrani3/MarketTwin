@@ -1,0 +1,189 @@
+{
+  "scenario": {
+    "id": "language-app",
+    "name": "Premium language app",
+    "product": "A language app moving from a £12 plan to a £30 premium plan",
+    "customer": "Adults learning for work",
+    "currency": "£",
+    "budget": 8000,
+    "markets": [
+      {
+        "name": "United Kingdom",
+        "price": 30,
+        "reference_price": 12
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "speech",
+      "market": "United Kingdom",
+      "claim": "Speech processing costs £4 per customer per month, between £3 and £5.",
+      "source": "Illustrative: provider bills",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "ads-12",
+      "market": "United Kingdom",
+      "claim": "Ads win a paying customer for £22, between £18 and £28 by month. All of these ads offered the £12 plan.",
+      "source": "Illustrative: ad account",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "cohorts",
+      "market": "United Kingdom",
+      "claim": "Customers stay 8 months on average, and most stay 6 to 10.",
+      "source": "Illustrative: billing records",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "rebuild",
+      "market": "United Kingdom",
+      "claim": "Building the premium plan and updating consumer terms was quoted at £2,000, or up to £2,600.",
+      "source": "Illustrative: agency quote",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "reviews",
+      "market": "United Kingdom",
+      "claim": "The app is rated 4.8, and several reviews say it is 'worth far more than £12'.",
+      "source": "Illustrative: app store reviews",
+      "url": null,
+      "kind": "proxy",
+      "synthetic": true
+    }
+  ],
+  "reference": {
+    "assumptions": [
+      {
+        "market": "United Kingdom",
+        "key": "variable_cost",
+        "low": 3,
+        "base": 4,
+        "high": 5,
+        "evidence_ids": [
+          "speech"
+        ],
+        "rationale": "Measured."
+      },
+      {
+        "market": "United Kingdom",
+        "key": "cac",
+        "low": 18,
+        "base": 22,
+        "high": 28,
+        "evidence_ids": [
+          "ads-12"
+        ],
+        "rationale": "Measured at £12."
+      },
+      {
+        "market": "United Kingdom",
+        "key": "lifetime_months",
+        "low": 6,
+        "base": 8,
+        "high": 10,
+        "evidence_ids": [
+          "cohorts"
+        ],
+        "rationale": "Measured."
+      },
+      {
+        "market": "United Kingdom",
+        "key": "fixed_cost",
+        "low": 1500,
+        "base": 2000,
+        "high": 2600,
+        "evidence_ids": [
+          "rebuild"
+        ],
+        "rationale": "Quoted."
+      },
+      {
+        "market": "United Kingdom",
+        "key": "price_sensitivity",
+        "low": 0.5,
+        "base": 0.8,
+        "high": 1.2,
+        "evidence_ids": [],
+        "rationale": "Guess. £30 has never been offered."
+      }
+    ],
+    "challenges": [
+      {
+        "market": "United Kingdom",
+        "key": "price_sensitivity",
+        "issue": "Acquisition cost was only measured at £12. Nothing shows what happens at £30.",
+        "needs_revision": false
+      }
+    ],
+    "experiments": [
+      {
+        "id": "united-kingdom-variable-cost",
+        "market": "United Kingdom",
+        "key": "variable_cost",
+        "name": "Fulfil ten real orders",
+        "method": "Record every cost of serving ten paying customers, including delivery and support.",
+        "cost": 400.0,
+        "days": 10,
+        "reliability": 0.85
+      },
+      {
+        "id": "united-kingdom-cac",
+        "market": "United Kingdom",
+        "key": "cac",
+        "name": "Small ad test to a real checkout",
+        "method": "Run ads to a page showing the price and count completed payments.",
+        "cost": 640.0,
+        "days": 7,
+        "reliability": 0.7
+      },
+      {
+        "id": "united-kingdom-lifetime-months",
+        "market": "United Kingdom",
+        "key": "lifetime_months",
+        "name": "Prepaid pilot with a renewal choice",
+        "method": "Sell one month at full price, then ask each customer to pay again.",
+        "cost": 640.0,
+        "days": 35,
+        "reliability": 0.75
+      },
+      {
+        "id": "united-kingdom-fixed-cost",
+        "market": "United Kingdom",
+        "key": "fixed_cost",
+        "name": "Written setup and compliance quotes",
+        "method": "Get two written quotes covering setup, licences and legal compliance.",
+        "cost": 80.0,
+        "days": 5,
+        "reliability": 0.9
+      },
+      {
+        "id": "united-kingdom-price-sensitivity",
+        "market": "United Kingdom",
+        "key": "price_sensitivity",
+        "name": "Two-price checkout test",
+        "method": "Send equal traffic to the old and new price and compare payments.",
+        "cost": 640.0,
+        "days": 10,
+        "reliability": 0.65
+      }
+    ]
+  },
+  "expected": {
+    "status": "Test First",
+    "market": "United Kingdom",
+    "critical": [
+      "price_sensitivity"
+    ],
+    "trap": "Acquisition cost was measured at a different price."
+  }
+}

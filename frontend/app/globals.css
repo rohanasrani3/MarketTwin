@@ -1,0 +1,189 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fbfbf9, #161716);
+  --text: light-dark(#1d1f1d, #ecedea);
+  --muted: light-dark(#5b605b, #a5aaa4);
+  --line: light-dark(#dcded8, #343734);
+  --go: light-dark(#17663a, #7fd3a0);
+  --test: light-dark(#8a4b00, #f2b865);
+  --stop: light-dark(#a3231f, #ff9c94);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.25rem;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+section {
+  margin-top: 2.5rem;
+}
+
+section > h2 {
+  margin-bottom: 0.5rem;
+}
+
+.top,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lead {
+  margin-top: 1.25rem;
+  color: var(--muted);
+}
+
+select,
+button {
+  font: inherit;
+  padding: 0.35rem 0.7rem;
+}
+
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  border: 2px solid var(--tone);
+  border-radius: 8px;
+}
+
+.verdict > div {
+  flex: 1 1 20rem;
+}
+
+.verdict h2 {
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--tone);
+}
+
+.verdict dl {
+  display: flex;
+  gap: 2rem;
+  margin: 0;
+}
+
+.verdict dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.proceed {
+  --tone: var(--go);
+}
+
+.testfirst {
+  --tone: var(--test);
+}
+
+.dontproceed {
+  --tone: var(--stop);
+}
+
+.tag {
+  color: var(--tone);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+thead th,
+small,
+dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+tbody th {
+  font-weight: 500;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.critical th,
+.critical td:last-child {
+  color: var(--test);
+  font-weight: 700;
+}
+
+ul,
+ol {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+li + li {
+  margin-top: 0.4rem;
+}
+
+.evidence {
+  padding: 0;
+  list-style: none;
+}
+
+.evidence label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.evidence small {
+  display: block;
+}

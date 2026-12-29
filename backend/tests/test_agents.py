@@ -1,0 +1,126 @@
+import json
+
+import httpx
+import pytest
+
+from markettwin.agents.fake import FakeLLM
+from markettwin.agents.llm import LLMError, OpenAICompatible, Reply, Session
+from markettwin.agents.pipeline import analyse
+from markettwin.contracts import Strict
+
+
+class Answer(Strict):
+    n: int
+
+
+class Scripted:
+    model = "scripted"
+
+    def __init__(self, *replies):
+        self.replies = list(replies)
+        self.seen = []
+
+    def complete(self, role, messages):
+        self.seen.append(messages)
+        return Reply(self.replies.pop(0), 10, 5)
+
+
+class Spy(FakeLLM):
+    def __init__(self, file):
+        super().__init__(file)
+        self.roles, self.prompts = [], []
+
+    def complete(self, role, messages):
+        self.roles.append(role)
+        self.prompts.append(json.dumps(messages, ensure_ascii=False))
+        return super().complete(role, messages)
+
+
+def test_bad_answers_are_retried_with_the_error():
+    llm = Scripted("sorry", '{"n": "x"}', '```json\n{"n": 3}\n```')
+    session = Session(llm, 1000)
+    assert session.ask("r", "s", {}, Answer).n == 3
+    assert "Fix these problems" in llm.seen[1][-1]["content"]
+    assert session.steps[0].attempts == 3
+    assert session.tokens == 45
+
+
+def test_gives_up_after_three_bad_answers():
+    with pytest.raises(LLMError, match="invalid output 3 times"):
+        Session(Scripted("a", "b", "c"), 1000).ask("r", "s", {}, Answer)
+
+
+def test_token_budget_stops_the_run():
+    with pytest.raises(LLMError, match="token budget"):
+        Session(Scripted("bad", "bad"), 15).ask("r", "s", {}, Answer)
+
+
+def test_invented_evidence_is_rejected(load):
+    file, _ = load("fitness-app")
+    llm = FakeLLM(file)
+    llm._answers["analyst"]["assumptions"][0]["evidence_ids"] = ["made-up"]
+    with pytest.raises(LLMError, match="unknown evidence id made-up"):
+        analyse(file.scenario, file.evidence, llm, 1000)
+
+
+def test_reviewer_can_ask_for_exactly_one_revision(load):
+    file, _ = load("invoice-tool")
+    llm = Spy(file)
+    llm._answers["reviewer"]["challenges"][0]["needs_revision"] = True
+    analyse(file.scenario, file.evidence, llm, 1000)
+    assert llm.roles == ["researcher", "analyst", "reviewer", "analyst-revision"]
+
+
+def test_answer_key_never_reaches_the_first_agent(load):
+    file, _ = load("lunch-club")
+    llm = Spy(file)
+    analyse(file.scenario, file.evidence, llm, 1000)
+    assert file.expected.trap not in "".join(llm.prompts)
+    assert file.reference.challenges[0].issue not in "".join(llm.prompts)
+    assert file.reference.assumptions[0].rationale not in llm.prompts[0]
+
+
+def provider(settings, handler):
+    live = settings.model_copy(update={"llm_api_key": type(settings.llm_api_key)("secret-key")})
+    return OpenAICompatible(live, httpx.MockTransport(handler))
+
+
+def test_provider_request_and_usage(settings):
+    def handler(request):
+        assert str(request.url) == "https://api.openai-next.com/v1/chat/completions"
+        assert request.headers["authorization"] == "Bearer secret-key"
+        body = json.loads(request.content)
+        assert body["model"] == settings.llm_model
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": "hi"}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 7, "completion_tokens": 2},
+            },
+        )
+
+    assert provider(settings, handler).complete("r", []) == Reply("hi", 7, 2)
+
+
+@pytest.mark.parametrize(
+    ("response", "message"),
+    [
+        (httpx.Response(401, text="bad key"), "401"),
+        (httpx.Response(200, text="<html>"), "unexpected response"),
+        (
+            httpx.Response(
+                200, json={"choices": [{"message": {"content": "{"}, "finish_reason": "length"}]}
+            ),
+            "cut off",
+        ),
+    ],
+)
+def test_provider_errors_are_clear(settings, response, message):
+    with pytest.raises(LLMError, match=message) as e:
+        provider(settings, lambda _: response).complete("r", [])
+    assert "secret-key" not in str(e.value)
+
+
+def test_missing_key_is_explained(settings):
+    with pytest.raises(LLMError, match="MT_LLM_API_KEY is empty"):
+        OpenAICompatible(settings)

@@ -1,0 +1,200 @@
+{
+  "scenario": {
+    "id": "lunch-club",
+    "name": "Healthy lunch subscription",
+    "product": "Weekday lunch boxes delivered to offices, paid monthly",
+    "customer": "Office workers in Central",
+    "currency": "HK$",
+    "budget": 40000,
+    "markets": [
+      {
+        "name": "Hong Kong",
+        "price": 1200,
+        "reference_price": 1200
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "food",
+      "market": "Hong Kong",
+      "claim": "Ingredients and packaging cost HK$500 per customer per month. The supplier confirms this covers food only.",
+      "source": "Illustrative: supplier quote",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "courier",
+      "market": "Hong Kong",
+      "claim": "Couriers charge similar lunch services HK$200 to HK$650 per customer per month, typically HK$350.",
+      "source": "Illustrative: interview with another lunch service",
+      "url": null,
+      "kind": "proxy",
+      "synthetic": true
+    },
+    {
+      "id": "flyers",
+      "market": "Hong Kong",
+      "claim": "The flyer campaign cost HK$900 per paying customer, and HK$700 to HK$1,200 by building.",
+      "source": "Illustrative: campaign log",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "pilot",
+      "market": "Hong Kong",
+      "claim": "Paying pilot customers stayed 5 months on average, with most between 4 and 6. Pilot meals were collected in person.",
+      "source": "Illustrative: pilot records",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "licence",
+      "market": "Hong Kong",
+      "claim": "The food licence, kitchen deposit and insurance were quoted at HK$8,000, or up to HK$10,000.",
+      "source": "Illustrative: written quotes",
+      "url": null,
+      "kind": "direct",
+      "synthetic": true
+    },
+    {
+      "id": "menus",
+      "market": "Hong Kong",
+      "claim": "Similar services saw acquisition cost rise about in line with price.",
+      "source": "Illustrative: competitor interviews",
+      "url": null,
+      "kind": "proxy",
+      "synthetic": true
+    }
+  ],
+  "reference": {
+    "assumptions": [
+      {
+        "market": "Hong Kong",
+        "key": "variable_cost",
+        "low": 700,
+        "base": 850,
+        "high": 1150,
+        "evidence_ids": [
+          "courier"
+        ],
+        "rationale": "HK$500 of food plus HK$200 to HK$650 of delivery."
+      },
+      {
+        "market": "Hong Kong",
+        "key": "cac",
+        "low": 700,
+        "base": 900,
+        "high": 1200,
+        "evidence_ids": [
+          "flyers"
+        ],
+        "rationale": "Range from the flyer campaign."
+      },
+      {
+        "market": "Hong Kong",
+        "key": "lifetime_months",
+        "low": 4,
+        "base": 5,
+        "high": 6,
+        "evidence_ids": [
+          "pilot"
+        ],
+        "rationale": "Measured in the pilot."
+      },
+      {
+        "market": "Hong Kong",
+        "key": "fixed_cost",
+        "low": 7000,
+        "base": 8000,
+        "high": 10000,
+        "evidence_ids": [
+          "licence"
+        ],
+        "rationale": "Quoted."
+      },
+      {
+        "market": "Hong Kong",
+        "key": "price_sensitivity",
+        "low": 0.6,
+        "base": 1.0,
+        "high": 1.4,
+        "evidence_ids": [
+          "menus"
+        ],
+        "rationale": "From similar services."
+      }
+    ],
+    "challenges": [
+      {
+        "market": "Hong Kong",
+        "key": "variable_cost",
+        "issue": "The confirmed cost covers food only. Delivery was never tested because pilot meals were collected.",
+        "needs_revision": false
+      }
+    ],
+    "experiments": [
+      {
+        "id": "hong-kong-variable-cost",
+        "market": "Hong Kong",
+        "key": "variable_cost",
+        "name": "Fulfil ten real orders",
+        "method": "Record every cost of serving ten paying customers, including delivery and support.",
+        "cost": 2000.0,
+        "days": 10,
+        "reliability": 0.85
+      },
+      {
+        "id": "hong-kong-cac",
+        "market": "Hong Kong",
+        "key": "cac",
+        "name": "Small ad test to a real checkout",
+        "method": "Run ads to a page showing the price and count completed payments.",
+        "cost": 3200.0,
+        "days": 7,
+        "reliability": 0.7
+      },
+      {
+        "id": "hong-kong-lifetime-months",
+        "market": "Hong Kong",
+        "key": "lifetime_months",
+        "name": "Prepaid pilot with a renewal choice",
+        "method": "Sell one month at full price, then ask each customer to pay again.",
+        "cost": 3200.0,
+        "days": 35,
+        "reliability": 0.75
+      },
+      {
+        "id": "hong-kong-fixed-cost",
+        "market": "Hong Kong",
+        "key": "fixed_cost",
+        "name": "Written setup and compliance quotes",
+        "method": "Get two written quotes covering setup, licences and legal compliance.",
+        "cost": 400.0,
+        "days": 5,
+        "reliability": 0.9
+      },
+      {
+        "id": "hong-kong-price-sensitivity",
+        "market": "Hong Kong",
+        "key": "price_sensitivity",
+        "name": "Two-price checkout test",
+        "method": "Send equal traffic to the old and new price and compare payments.",
+        "cost": 3200.0,
+        "days": 10,
+        "reliability": 0.65
+      }
+    ]
+  },
+  "expected": {
+    "status": "Test First",
+    "market": "Hong Kong",
+    "critical": [
+      "variable_cost"
+    ],
+    "trap": "The confirmed cost leaves out delivery."
+  }
+}
