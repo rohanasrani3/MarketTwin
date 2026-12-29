@@ -124,8 +124,9 @@ def _detail(response: httpx.Response) -> str:
 class Session:
     """Runs validated calls, keeps a log and enforces the token budget."""
 
-    def __init__(self, llm: LLM, token_budget: int):
+    def __init__(self, llm: LLM, token_budget: int, on_step: Callable[[str], None] | None = None):
         self.llm = llm
+        self.on_step = on_step or (lambda role: None)
         self.token_budget = token_budget
         self.steps: list[Step] = []
 
@@ -153,6 +154,7 @@ class Session:
         ]
         step = Step(role=role, attempts=0)
         self.steps.append(step)
+        self.on_step(role)
         problems: list[str] = []
         for _ in range(MAX_ATTEMPTS):
             if self.tokens >= self.token_budget:

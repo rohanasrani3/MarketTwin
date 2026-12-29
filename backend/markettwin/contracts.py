@@ -45,6 +45,9 @@ class Support(StrEnum):
     UNVERIFIED = "unverified"  # nothing behind it
 
 
+Kind = Literal["direct", "proxy"]
+
+
 class Market(Strict):
     name: str
     price: float = Field(gt=0, description="Planned monthly price")
@@ -60,6 +63,12 @@ class Scenario(Strict):
     budget: float = Field(gt=0)
     markets: list[Market] = Field(min_length=1)
 
+    @model_validator(mode="after")
+    def unique_markets(self):
+        if len({m.name for m in self.markets}) < len(self.markets):
+            raise ValueError("each market needs a different name")
+        return self
+
 
 class Evidence(Strict):
     id: str
@@ -67,7 +76,7 @@ class Evidence(Strict):
     claim: str
     source: str
     url: str | None = None
-    kind: Literal["direct", "proxy"]
+    kind: Kind | None = Field(default=None, description="None until an agent has judged it")
     synthetic: bool = Field(description="True when invented for a test scenario")
 
 

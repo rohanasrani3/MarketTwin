@@ -8,3 +8,5 @@ __pycache__/
 node_modules/
 .next/
 evals/results/
+# Launches people enter themselves may be confidential
+cases/my-*.json

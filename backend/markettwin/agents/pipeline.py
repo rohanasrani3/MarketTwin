@@ -1,5 +1,7 @@
 """Researcher -> analyst -> engine -> reviewer, with at most one revision by the analyst."""
 
+from collections.abc import Callable
+
 from ..contracts import (
     Assumption,
     Case,
@@ -8,6 +10,7 @@ from ..contracts import (
     Experiment,
     Finding,
     Key,
+    Kind,
     Scenario,
     Strict,
 )
@@ -18,6 +21,7 @@ from .prompts import ANALYST, RESEARCHER, REVIEWER
 
 class Research(Strict):
     findings: list[Finding]
+    evidence_kinds: dict[str, Kind] = {}
 
 
 class Analysis(Strict):
@@ -35,6 +39,16 @@ def slots(scenario: Scenario) -> set[tuple[str, Key]]:
 
 def _label(slot: tuple[str, Key]) -> str:
     return f"{slot[0]}/{slot[1]}"
+
+
+def check_kinds(kinds: dict[str, Kind], evidence: list[Evidence]) -> list[str]:
+    want = {e.id for e in evidence if e.kind is None}
+    return [f"evidence_kinds is missing {i}" for i in sorted(want - set(kinds))]
+
+
+def with_kinds(evidence: list[Evidence], kinds: dict[str, Kind]) -> list[Evidence]:
+    """Fill in only what was unlabelled. An agent cannot overrule a label we already have."""
+    return [e if e.kind else e.model_copy(update={"kind": kinds[e.id]}) for e in evidence]
 
 
 def check_research(r: Research, scenario: Scenario, evidence: list[Evidence]) -> list[str]:
@@ -79,13 +93,25 @@ def dump(items: list) -> list[dict]:
     return [i.model_dump(mode="json") for i in items]
 
 
-def analyse(scenario: Scenario, evidence: list[Evidence], llm: LLM, token_budget: int) -> Case:
-    session = Session(llm, token_budget)
+def analyse(
+    scenario: Scenario,
+    evidence: list[Evidence],
+    llm: LLM,
+    token_budget: int,
+    on_step: Callable[[str], None] | None = None,
+) -> Case:
+    session = Session(llm, token_budget, on_step)
     brief = {"scenario": scenario.model_dump(mode="json"), "evidence": dump(evidence)}
 
     research = session.ask(
-        "researcher", RESEARCHER, brief, Research, lambda r: check_research(r, scenario, evidence)
+        "researcher",
+        RESEARCHER,
+        brief,
+        Research,
+        lambda r: check_research(r, scenario, evidence) + check_kinds(r.evidence_kinds, evidence),
     )
+    evidence = with_kinds(evidence, research.evidence_kinds)
+    brief["evidence"] = dump(evidence)
 
     def ask_analyst(role: str, extra: dict) -> list[Assumption]:
         return session.ask(

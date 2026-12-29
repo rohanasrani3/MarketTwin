@@ -34,14 +34,17 @@ class Expected(Strict):
     status: Status
     market: str | None  # None when no market is worth entering
     critical: list[Key]
-    trap: str
+    trap: str = ""
+    # Where the critical number flips the result. Without it, the reference answer decides.
+    flip_low: float | None = None
+    flip_high: float | None = None
 
 
 class ScenarioFile(Strict):
     scenario: Scenario
     evidence: list[Evidence]
-    reference: Reference
-    expected: Expected
+    reference: Reference | None = None  # the hard scenarios have neither
+    expected: Expected | None = None
 
 
 def _path(folder: Path, name: str) -> Path:

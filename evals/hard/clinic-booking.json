@@ -1,0 +1,128 @@
+{
+  "scenario": {
+    "id": "clinic-booking",
+    "name": "Clinic booking",
+    "product": "Online booking and reminder software for dental clinics",
+    "customer": "Independent dental clinics",
+    "currency": "£",
+    "budget": 24000,
+    "markets": [
+      {
+        "name": "United Kingdom",
+        "price": 89,
+        "reference_price": 89
+      },
+      {
+        "name": "Singapore",
+        "price": 95,
+        "reference_price": 95
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "market": "United Kingdom",
+      "claim": "Text reminders cost 4p each. The three pilot clinics sent between 250 and 600 a month.",
+      "source": "Illustrative: pilot usage logs",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e2",
+      "market": "United Kingdom",
+      "claim": "Hosting costs £210 a month in total, however many clinics use it.",
+      "source": "Illustrative: hosting bill",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e3",
+      "market": "United Kingdom",
+      "claim": "Each clinic needed about two hours of phone support a month during the pilot. The founder did this without pay.",
+      "source": "Illustrative: founder's calendar",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e4",
+      "market": "United Kingdom",
+      "claim": "A part-time support worker would cost £16 an hour.",
+      "source": "Illustrative: job advert",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e5",
+      "market": "United Kingdom",
+      "claim": "Three clinics joined the pilot after the founder's aunt, a dentist, introduced them.",
+      "source": "Illustrative: founder interview",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e6",
+      "market": "United Kingdom",
+      "claim": "£3,000 of trade magazine advertising led to 14 demo calls. Four clinics signed up and paid.",
+      "source": "Illustrative: campaign report",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e7",
+      "market": "United Kingdom",
+      "claim": "A rival's annual report shows £1,150 of sales and marketing spending per new clinic.",
+      "source": "Illustrative: competitor annual report",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e8",
+      "market": "United Kingdom",
+      "claim": "The rival says it loses 2% of its clinics each month.",
+      "source": "Illustrative: competitor annual report",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e9",
+      "market": "United Kingdom",
+      "claim": "The three pilot clinics have used the software for 11 months. They have not been charged yet.",
+      "source": "Illustrative: pilot records",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e10",
+      "market": "United Kingdom",
+      "claim": "A data protection assessment and security test for patient records were quoted at £6,500. A second firm quoted £9,200.",
+      "source": "Illustrative: two written quotes",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e11",
+      "market": "Singapore",
+      "claim": "A distributor offers to find clinics for 40% of the first year's fees.",
+      "source": "Illustrative: draft distributor contract",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e12",
+      "market": "Singapore",
+      "claim": "Health software sold to clinics may need extra registration. The lawyer has not confirmed whether this product does, or what it would cost.",
+      "source": "Illustrative: email from a lawyer",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e13",
+      "market": "Singapore",
+      "claim": "Running costs should be 'about the same as the UK'.",
+      "source": "Illustrative: founder's estimate",
+      "url": null,
+      "synthetic": true
+    }
+  ]
+}
