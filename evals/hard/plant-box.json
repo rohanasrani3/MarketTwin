@@ -1,0 +1,120 @@
+{
+  "scenario": {
+    "id": "plant-box",
+    "name": "Plant box",
+    "product": "A monthly box with a houseplant, a pot and care instructions",
+    "customer": "Renters in their twenties and thirties",
+    "currency": "S$",
+    "budget": 9000,
+    "markets": [
+      {
+        "name": "Singapore",
+        "price": 35,
+        "reference_price": 35
+      },
+      {
+        "name": "Hong Kong",
+        "price": 38,
+        "reference_price": 38
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "market": "Singapore",
+      "claim": "Plants, pots and packaging cost S$14 a box. The invoice adds 9% GST on top.",
+      "source": "Illustrative: supplier invoice, September",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e2",
+      "market": "Singapore",
+      "claim": "Delivery is S$3.50 for parcels up to 2 kg and S$5.80 up to 5 kg.",
+      "source": "Illustrative: courier rate card",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e3",
+      "market": "Singapore",
+      "claim": "A packed box weighs 2.4 kg on the kitchen scale.",
+      "source": "Illustrative: founder's notes",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e4",
+      "market": "Singapore",
+      "claim": "S$900 of Instagram ads brought 31 sign-ups for a free first box. Twelve of them went on to pay.",
+      "source": "Illustrative: ad account and payment records",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e5",
+      "market": "Singapore",
+      "claim": "A weekend stall signed up 20 paying subscribers for S$600. The organiser waived its usual S$700 fee because it was a launch event.",
+      "source": "Illustrative: founder's expenses",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e6",
+      "market": "Singapore",
+      "claim": "Of the 12 people who paid after the free box, 5 were still paying three months later.",
+      "source": "Illustrative: payment records",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e7",
+      "market": "Any",
+      "claim": "Subscription box customers stay for seven months on average.",
+      "source": "Illustrative: US industry blog, 2019",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e8",
+      "market": "Singapore",
+      "claim": "Website, terms of service and accounting set-up were quoted at S$1,400. The quote expired in October.",
+      "source": "Illustrative: written quote",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e9",
+      "market": "Hong Kong",
+      "claim": "A possible partner says demand in Hong Kong would be 'easily double' Singapore's.",
+      "source": "Illustrative: message from the partner",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e10",
+      "market": "Hong Kong",
+      "claim": "Live plants need an import licence and a plant health certificate. An agent quoted the equivalent of S$2,600 for the first year.",
+      "source": "Illustrative: customs agent",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e11",
+      "market": "Hong Kong",
+      "claim": "Boxes would cost about S$19 each to source and deliver locally.",
+      "source": "Illustrative: phone call with a wholesaler",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e12",
+      "market": "Any",
+      "claim": "The Instagram page has 11,000 followers. About 60% live outside Singapore and Hong Kong.",
+      "source": "Illustrative: Instagram statistics",
+      "url": null,
+      "synthetic": true
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import type { Case, Decision } from "./types";
+import type { Case, Decision, Job, Launch, Overview } from "./types";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api/${path}`, init);
@@ -13,7 +13,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json();
 }
 
-export const getScenarios = () => request<{ id: string; name: string }[]>("scenarios");
+// The custom header proves the request came from this page, not another website.
+const post = (body?: unknown): RequestInit => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json", "X-MarketTwin": "1" },
+  body: body === undefined ? undefined : JSON.stringify(body),
+});
+
+export const getOverview = () => request<Overview>("launches");
+
+export const startLaunch = (launch: Launch) => request<Job>("launches", post(launch));
+
+export const startAgain = (id: string) => request<Job>(`cases/${id}/analyse`, post());
+
+export const getJob = (id: number) => request<Job>(`jobs/${id}`);
 
 export const getCase = (id: string) => request<{ case: Case; decision: Decision }>(`cases/${id}`);
 
@@ -23,8 +36,6 @@ export const decide = (
   signal: AbortSignal,
 ) =>
   request<{ decision: Decision; explanation: string[] }>(`cases/${id}/decision`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(edits),
+    ...post(edits),
     signal,
   });

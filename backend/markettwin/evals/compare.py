@@ -8,25 +8,48 @@ Run from backend/:  python -m markettwin.evals.compare --runs 3
 """
 
 import argparse
+import csv
 import json
+import random
+import secrets
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from pathlib import Path
 from statistics import mean
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 
 from ..agents.fake import FakeLLM
 from ..agents.llm import LLM, LLMError, OpenAICompatible, Session
-from ..agents.pipeline import analyse, check_assumptions, check_experiments, dump
-from ..agents.prompts import DATA_RULE, MODEL
+from ..agents.pipeline import (
+    analyse,
+    check_assumptions,
+    check_experiments,
+    check_kinds,
+    dump,
+    with_kinds,
+)
+from ..agents.prompts import DATA_RULE, KIND_RULE, MODEL
 from ..config import ROOT, Settings
-from ..contracts import Assumption, Case, Decision, Experiment, Key, Status, Step, Strict
+from ..contracts import (
+    KEY_NAMES,
+    Assumption,
+    Case,
+    Decision,
+    Experiment,
+    Key,
+    Kind,
+    Status,
+    Step,
+    Strict,
+)
 from ..engine.decide import MAX_TEST_SHARE, decide
-from ..evidence.store import ScenarioFile, load_scenario, scenario_ids
+from ..evidence.store import Expected, ScenarioFile, load_scenario, scenario_ids
 
 ARMS = ("one-ai", "one-ai+engine", "three-agents")
 FLIP_TOLERANCE = 0.25
+HARD = ROOT / "evals" / "hard"
 WORKERS = 6
 
 RULES = f"""How to decide, for each market:
@@ -54,14 +77,19 @@ class Sheet(Strict):
     critical_assumption: Key | None = Field(description="What to test first. Null if nothing")
     flip_value: float | None
     test_cost: float | None
+    test_name: str | None
+    test_method: str | None
+    test_days: int | None
 
 
 class Combined(Strict):
+    evidence_kinds: dict[str, Kind] = {}
     assumptions: list[Assumption]
     experiments: list[Experiment]
 
 
 SINGLE = f"""You are an expert startup adviser. Stress-test this launch and make a recommendation.
+If some evidence has no kind, judge for yourself whether it is direct or proxy.
 
 {MODEL}
 
@@ -72,7 +100,8 @@ SINGLE = f"""You are an expert startup adviser. Stress-test this launch and make
 COMBINED = f"""You are an expert startup adviser. Stress-test this launch.
 Give low, base and high estimates for each of the five assumptions in each market. Low and high are
 the plausible extremes. Put an id in evidence_ids only if that evidence supports the number itself.
-Watch for biased, outdated or contradictory sources. Then propose the cheapest clear experiment for
+Watch for biased, outdated or contradictory sources. {KIND_RULE}
+Then propose the cheapest clear experiment for
 every assumption in every market. Reliability is the chance that the test settles the question.
 A separate engine calculates returns and makes the decision.
 
@@ -93,13 +122,18 @@ def sheet_from(d: Decision) -> Sheet:
         critical_assumption=n.experiment.key if n else None,
         flip_value=n.flip_value if n else None,
         test_cost=n.experiment.cost if n else None,
+        test_name=n.experiment.name if n else None,
+        test_method=n.experiment.method if n else None,
+        test_days=n.experiment.days if n else None,
     )
 
 
-def _case(file: ScenarioFile, assumptions, experiments, session: Session | None, model: str):
+def _case(
+    file: ScenarioFile, assumptions, experiments, session: Session | None, model: str, kinds=None
+):
     return Case(
         scenario=file.scenario,
-        evidence=file.evidence,
+        evidence=with_kinds(file.evidence, kinds or {}),
         findings=[],
         assumptions=assumptions,
         challenges=[],
@@ -157,7 +191,11 @@ def answer(arm: str, file: ScenarioFile, llm: LLM, budget: int) -> tuple[Sheet, 
         return final, session.steps
 
     def check_combined(x: Combined) -> list[str]:
-        return check_assumptions(x.assumptions, s, ev) + check_experiments(x.experiments, s)
+        return (
+            check_assumptions(x.assumptions, s, ev)
+            + check_experiments(x.experiments, s)
+            + check_kinds(x.evidence_kinds, ev)
+        )
 
     draft = session.ask("combined", COMBINED, brief, Combined, check_combined)
     final = session.ask(
@@ -167,7 +205,9 @@ def answer(arm: str, file: ScenarioFile, llm: LLM, budget: int) -> tuple[Sheet, 
         Combined,
         check_combined,
     )
-    case = _case(file, final.assumptions, final.experiments, session, llm.model)
+    case = _case(
+        file, final.assumptions, final.experiments, session, llm.model, final.evidence_kinds
+    )
     return sheet_from(decide(case)), session.steps
 
 
@@ -182,19 +222,105 @@ def score(x: Sheet, file: ScenarioFile) -> dict[str, bool]:
         return checks
     hit = x.critical_assumption in want.critical
     checks["assumption"] = hit
-    truth = next(
-        a.flip_value
-        for m in reference_decision(file).markets
-        if m.market == want.market
-        for a in m.assumptions
-        if a.key == want.critical[0]
-    )
-    checks["flip_value"] = (
-        hit and x.flip_value is not None and abs(x.flip_value - truth) <= FLIP_TOLERANCE * truth
-    )
+    span = None
+    if want.flip_low is not None:
+        span = (want.flip_low, want.flip_high)
+    elif file.reference:
+        truth = next(
+            a.flip_value
+            for m in reference_decision(file).markets
+            if m.market == want.market
+            for a in m.assumptions
+            if a.key == want.critical[0]
+        )
+        span = (truth * (1 - FLIP_TOLERANCE), truth * (1 + FLIP_TOLERANCE))
+    if span:
+        checks["flip_value"] = (
+            hit and x.flip_value is not None and span[0] <= x.flip_value <= span[1]
+        )
     limit = MAX_TEST_SHARE * file.scenario.budget
     checks["test"] = hit and x.test_cost is not None and 0 < x.test_cost <= limit
     return checks
+
+
+def read_key(path: Path, files: dict[str, ScenarioFile]) -> dict[str, Expected]:
+    """Read the hand-written answer key. Rows without a status are skipped."""
+    key = {}
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        for line, row in enumerate(csv.DictReader(f), 2):
+            row = {k: (v or "").strip() for k, v in row.items() if k}
+            if not row["status"] or row["scenario"] not in files:
+                continue
+            try:
+                expected = Expected(
+                    status=row["status"].replace("\u2019", "'"),
+                    market=row["market"] or None,
+                    critical=[k.strip() for k in row["test_first"].split(";") if k.strip()],
+                    flip_low=row["flip_low"] or None,
+                    flip_high=row["flip_high"] or None,
+                )
+            except ValidationError as e:
+                fields = ", ".join(str(x["loc"][0]) for x in e.errors())
+                raise SystemExit(f"{path.name} line {line}: check {fields}") from None
+            markets = {m.name for m in files[row["scenario"]].scenario.markets}
+            if expected.market and expected.market not in markets:
+                raise SystemExit(
+                    f"{path.name} line {line}: market must be one of {sorted(markets)}"
+                )
+            if expected.status == Status.TEST_FIRST and not expected.critical:
+                raise SystemExit(f"{path.name} line {line}: Test First needs a test_first value")
+            if (expected.flip_low is None) != (expected.flip_high is None):
+                raise SystemExit(f"{path.name} line {line}: fill in both flip values or neither")
+            key[row["scenario"]] = expected
+    return key
+
+
+REVIEW_QUESTIONS = ("realistic_at_this_cost (yes/no)", "would_settle_the_question (yes/no)")
+
+
+def _cell(value) -> str:
+    """Stop Excel from running model output as a formula."""
+    text = str(value if value is not None else "")
+    return "'" + text if text[:1] in ("=", "+", "-", "@") else text
+
+
+def write_review(path: Path, rows: list[dict], files: dict[str, ScenarioFile]) -> int:
+    """List the suggested tests in random order, without saying which setup wrote each one."""
+    found = [r for r in rows if (r.get("answer") or {}).get("test_name")]
+    if not found:
+        return 0
+    random.shuffle(found)
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        out = csv.writer(f)
+        out.writerow(
+            ["id", "launch", "budget", "question", "test", "how", "cost", "days", *REVIEW_QUESTIONS]
+        )
+        for r in found:
+            r["review_id"] = secrets.token_hex(3)
+            s, a = files[r["scenario"]].scenario, r["answer"]
+            question = f"{KEY_NAMES[a['critical_assumption']]} in {a['market']}"
+            cells = [r["review_id"], s.name, f"{s.currency}{s.budget:,.0f}", question]
+            cells += [a["test_name"], a["test_method"], a["test_cost"], a["test_days"], "", ""]
+            out.writerow([_cell(c) for c in cells])
+    return len(found)
+
+
+def tally(review: Path) -> str:
+    """Match a filled-in review sheet back to the setups."""
+    results = review.with_name(review.name.replace("-review.csv", ".json"))
+    rows = json.loads(results.read_text(encoding="utf-8"))["rows"]
+    setup = {r["review_id"]: r["setup"] for r in rows if "review_id" in r}
+    votes: dict[str, list[tuple[bool, ...]]] = {arm: [] for arm in ARMS}
+    with review.open(encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            marks = [row[q].strip().lower()[:1] for q in REVIEW_QUESTIONS]
+            if all(m in ("y", "n") for m in marks):
+                votes[setup[row["id"].lstrip("'")]].append(tuple(m == "y" for m in marks))
+    lines = [f"{'setup':<15}{'reviewed':>9}{'realistic':>11}{'settles it':>12}{'both':>6}"]
+    for arm, v in votes.items():
+        realistic, settles, both = sum(a for a, _ in v), sum(b for _, b in v), sum(map(all, v))
+        lines.append(f"{arm:<15}{len(v):>9}{realistic:>11}{settles:>12}{both:>6}")
+    return "\n".join(lines)
 
 
 def _average(rows: list[dict], field: str, scenario: str | None = None) -> str:
@@ -202,15 +328,57 @@ def _average(rows: list[dict], field: str, scenario: str | None = None) -> str:
     return f"{mean(values):.0%}" if values else "-"
 
 
+def show(rows: list[dict], names: list[str]) -> None:
+    print("Score covers finished runs only. Failed runs are counted separately.")
+    print(f"{'setup':<15}{'score':>7}{'finished':>10}{'tokens':>9}{'seconds':>9}  per scenario")
+    for arm in ARMS:
+        mine = [r for r in rows if r["setup"] == arm]
+        done = [r for r in mine if "error" not in r]
+        scored = [r for r in done if r["score"] is not None]
+        per = " ".join(f"{n}={_average(scored, 'score', n)}" for n in names)
+        finished = f"{len(done)}/{len(mine)}"
+        tokens = f"{mean(r['tokens'] for r in done):,.0f}" if done else "-"
+        seconds = f"{mean(r['seconds'] for r in done):.1f}" if done else "-"
+        print(
+            f"{arm:<15}{_average(scored, 'score'):>7}{finished:>10}{tokens:>9}{seconds:>9}  {per}"
+        )
+    for r in rows:
+        if "error" in r:
+            print(f"failed: {r['scenario']} / {r['setup']}: {r['error']}")
+        for fault in r.get("provider_faults", []):
+            print(f"retried: {r['scenario']} / {r['setup']}: {fault}")
+
+
 def main() -> None:
     settings = Settings()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runs", type=int, default=1)
-    parser.add_argument("--scenario", choices=scenario_ids(settings.scenarios_dir))
+    parser.add_argument("--scenario")
+    parser.add_argument(
+        "--hard", action="store_true", help="messy evidence, answer key by a person"
+    )
+    parser.add_argument("--tally", type=Path, metavar="REVIEW_CSV", help="count a finished review")
     args = parser.parse_args()
+    if args.tally:
+        print(tally(args.tally))
+        return
+
     fake = settings.llm_mode == "fake"
-    names = [args.scenario] if args.scenario else scenario_ids(settings.scenarios_dir)
-    files = {n: load_scenario(settings.scenarios_dir, n) for n in names}
+    if args.hard and fake:
+        parser.error("--hard has no fake answers. Set MT_LLM_MODE=live.")
+    folder = HARD if args.hard else settings.scenarios_dir
+    names = scenario_ids(folder)
+    if args.scenario:
+        if args.scenario not in names:
+            parser.error(f"--scenario must be one of: {', '.join(names)}")
+        names = [args.scenario]
+    files = {n: load_scenario(folder, n) for n in names}
+    if args.hard:
+        key = read_key(HARD / "answer-key.csv", files)
+        for n, file in files.items():
+            file.expected = key.get(n)
+        if blank := [n for n in names if n not in key]:
+            print(f"No answer key yet for {', '.join(blank)}, so these get no score.\n")
     shared = None if fake else OpenAICompatible(settings)
 
     def job(spec: tuple[int, str, str]) -> dict:
@@ -220,8 +388,8 @@ def main() -> None:
         try:
             llm = shared or FakeCompareLLM(file)
             sheet, steps = answer(arm, file, llm, settings.llm_token_budget)
-            tokens = sum(x.input_tokens + x.output_tokens for x in steps)
-            row |= {"checks": score(sheet, file), "tokens": tokens}
+            row["checks"] = score(sheet, file) if file.expected else {}
+            row["tokens"] = sum(x.input_tokens + x.output_tokens for x in steps)
             row["provider_faults"] = [f for x in steps for f in x.provider_faults]
             row["answer"] = sheet.model_dump(mode="json")
         except LLMError as e:
@@ -237,30 +405,20 @@ def main() -> None:
 
     if fake:
         print("FAKE MODE: every setup copies the reference answer. These are not results.\n")
-    print("Score covers finished runs only. Failed runs are counted separately.")
-    print(f"{'setup':<15}{'score':>7}{'finished':>10}{'tokens':>9}{'seconds':>9}  per scenario")
-    for arm in ARMS:
-        mine = [r for r in rows if r["setup"] == arm]
-        done = [r for r in mine if r["score"] is not None]
-        per = " ".join(f"{n}={_average(done, 'score', n)}" for n in names)
-        finished = f"{len(done)}/{len(mine)}"
-        tokens = f"{mean(r['tokens'] for r in done):,.0f}" if done else "-"
-        seconds = f"{mean(r['seconds'] for r in done):.1f}" if done else "-"
-        score_all = _average(done, "score")
-        print(f"{arm:<15}{score_all:>7}{finished:>10}{tokens:>9}{seconds:>9}  {per}")
-    for r in rows:
-        if "error" in r:
-            print(f"failed: {r['scenario']} / {r['setup']}: {r['error']}")
-        for fault in r.get("provider_faults", []):
-            print(f"retried: {r['scenario']} / {r['setup']}: {fault}")
-    if not fake:
-        folder = ROOT / "evals" / "results"
-        folder.mkdir(parents=True, exist_ok=True)
-        path = folder / f"{datetime.now():%Y%m%d-%H%M%S}.json"
-        path.write_text(
-            json.dumps({"model": settings.llm_model, "rows": rows}, indent=2), encoding="utf-8"
-        )
-        print(f"\nSaved to {path}")
+    show(rows, names)
+    if fake:
+        return
+    results = ROOT / "evals" / "results"
+    results.mkdir(parents=True, exist_ok=True)
+    path = results / f"{datetime.now():%Y%m%d-%H%M%S}.json"
+    review = path.with_name(f"{path.stem}-review.csv")
+    count = write_review(review, rows, files)
+    path.write_text(
+        json.dumps({"model": settings.llm_model, "rows": rows}, indent=2), encoding="utf-8"
+    )
+    print(f"\nSaved to {path}")
+    if count:
+        print(f"Blind review sheet: {review}")
 
 
 if __name__ == "__main__":

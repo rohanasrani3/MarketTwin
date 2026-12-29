@@ -9,7 +9,7 @@ export interface Evidence {
   claim: string;
   source: string;
   url: string | null;
-  kind: "direct" | "proxy";
+  kind: "direct" | "proxy" | null;
   synthetic: boolean;
 }
 
@@ -27,6 +27,29 @@ export interface Case {
   assumptions: { market: string; key: string; evidence_ids: string[]; rationale: string }[];
   challenges: { market: string; key: string; issue: string; needs_revision: boolean }[];
   model: string;
+}
+
+export interface Launch {
+  name: string;
+  product: string;
+  customer: string;
+  currency: string;
+  budget: number;
+  markets: { name: string; price: number }[];
+  facts: string[];
+}
+
+export interface Overview {
+  live: boolean;
+  launches: { id: string; name: string }[];
+}
+
+export interface Job {
+  id: number;
+  state: "running" | "done" | "failed";
+  step: string;
+  case_id: string | null;
+  error: string | null;
 }
 
 export interface RankedExperiment {

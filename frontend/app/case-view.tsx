@@ -15,7 +15,13 @@ const label = (key: string) => NAMES[key] ?? key;
 const number = (x: number) => x.toLocaleString("en", { maximumFractionDigits: x < 10 ? 1 : 0 });
 const tone = (status: string) => status.replace(/\W/g, "").toLowerCase();
 
-export default function CaseView({ id }: { id: string }) {
+export default function CaseView({
+  id,
+  onRun,
+}: {
+  id: string;
+  onRun?: () => void; // missing when no model is connected or a run is in progress
+}) {
   const [data, setData] = useState<Case | null>(null);
   const [decision, setDecision] = useState<Decision | null>(null);
   const [explanation, setExplanation] = useState<string[]>([]);
@@ -62,6 +68,16 @@ export default function CaseView({ id }: { id: string }) {
       <p className="lead">
         {scenario.product}, for {scenario.customer.toLowerCase()}. Budget: {money(scenario.budget)}.
         {data.evidence.some((e) => e.synthetic) && " All figures are illustrative."}
+      </p>
+      <p className="source">
+        {data.model === "fake"
+          ? "Sample answer, not from a real model."
+          : `Analysed by ${data.model}.`}{" "}
+        {onRun && (
+          <button className="link" onClick={onRun}>
+            Run the agents again
+          </button>
+        )}
       </p>
       {error && <p role="alert">{error}</p>}
 
@@ -216,7 +232,11 @@ export default function CaseView({ id }: { id: string }) {
 
       <section>
         <h2>Evidence</h2>
-        <p>Untick a source to see what happens without it.</p>
+        <p>
+          {data.evidence.length
+            ? "Untick a source to see what happens without it."
+            : "You gave no facts, so every number above is a guess."}
+        </p>
         <ul className="evidence">
           {data.evidence.map((e) => (
             <li key={e.id}>

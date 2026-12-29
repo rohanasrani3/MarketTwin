@@ -1,0 +1,107 @@
+{
+  "scenario": {
+    "id": "phone-cover",
+    "name": "Phone repair membership",
+    "product": "A monthly membership that covers screen and battery repairs",
+    "customer": "Students with older phones",
+    "currency": "£",
+    "budget": 15000,
+    "markets": [
+      {
+        "name": "United Kingdom",
+        "price": 9,
+        "reference_price": 9
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "market": "United Kingdom",
+      "claim": "A screen repair costs £62 in parts and labour. A battery costs £24.",
+      "source": "Illustrative: repair shop price agreement",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e2",
+      "market": "United Kingdom",
+      "claim": "In a three-month trial, 140 members made 9 screen claims and 5 battery claims.",
+      "source": "Illustrative: trial records",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e3",
+      "market": "United Kingdom",
+      "claim": "The trial excluded phones that were already damaged. The launch version will not check for damage.",
+      "source": "Illustrative: trial rules and launch plan",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e4",
+      "market": "United Kingdom",
+      "claim": "Insurers say claims on student phones are about twice as high as on other phones.",
+      "source": "Illustrative: insurance trade magazine",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e5",
+      "market": "United Kingdom",
+      "claim": "Campus ambassadors were paid £8 for each member who joined. They signed up 140 members in one freshers' week.",
+      "source": "Illustrative: ambassador payments",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e6",
+      "market": "United Kingdom",
+      "claim": "Outside freshers' week, the same ambassadors signed up 11 members in a month and were paid £300 in total.",
+      "source": "Illustrative: ambassador payments",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e7",
+      "market": "United Kingdom",
+      "claim": "By the end of the three-month trial, 96 of the 140 members were still paying.",
+      "source": "Illustrative: payment records",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e8",
+      "market": "United Kingdom",
+      "claim": "Members who had just had a repair were the most likely to cancel.",
+      "source": "Illustrative: exit survey, 22 replies",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e9",
+      "market": "United Kingdom",
+      "claim": "A lawyer says the membership may count as insurance. Joining an authorised insurer's scheme would cost £5,500, and doing nothing risks a fine.",
+      "source": "Illustrative: legal advice email",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e10",
+      "market": "United Kingdom",
+      "claim": "App and payment set-up was quoted at £2,200.",
+      "source": "Illustrative: developer quote",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e11",
+      "market": "United Kingdom",
+      "claim": "Payment fees are 20p plus 1.5% of each monthly payment.",
+      "source": "Illustrative: payment provider price list",
+      "url": null,
+      "synthetic": true
+    }
+  ]
+}

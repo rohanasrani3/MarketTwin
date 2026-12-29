@@ -1,0 +1,107 @@
+{
+  "scenario": {
+    "id": "coding-club",
+    "name": "Weekend coding club",
+    "product": "Weekly in-person coding classes, paid monthly",
+    "customer": "Parents of children aged 8 to 12",
+    "currency": "HK$",
+    "budget": 60000,
+    "markets": [
+      {
+        "name": "Hong Kong",
+        "price": 980,
+        "reference_price": 980
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "market": "Hong Kong",
+      "claim": "Room hire is HK$450 a session and a tutor is HK$600 a session. There are four sessions a month and each class holds 10 children.",
+      "source": "Illustrative: centre price list and tutor contract",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e2",
+      "market": "Hong Kong",
+      "claim": "The summer trial classes had 6 children on average.",
+      "source": "Illustrative: attendance sheets",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e3",
+      "market": "Hong Kong",
+      "claim": "Laptop hire is HK$80 per child per month.",
+      "source": "Illustrative: hire company quote",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e4",
+      "market": "Hong Kong",
+      "claim": "School newsletter adverts cost HK$8,400 and brought 12 paying families in July.",
+      "source": "Illustrative: summer trial records",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e5",
+      "market": "Hong Kong",
+      "claim": "The same newsletter advert in October brought 3 paying families for HK$4,200.",
+      "source": "Illustrative: autumn records",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e6",
+      "market": "Hong Kong",
+      "claim": "Every child in the July trial stayed until the end of August, when the trial ended.",
+      "source": "Illustrative: summer trial records",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e7",
+      "market": "Hong Kong",
+      "claim": "Of the 3 families who joined in October, 2 have paid for November and December.",
+      "source": "Illustrative: payment records",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e8",
+      "market": "Hong Kong",
+      "claim": "A larger centre says children normally stay 'a school year or so'.",
+      "source": "Illustrative: conversation at an open day",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e9",
+      "market": "Hong Kong",
+      "claim": "Child safeguarding checks, insurance and first-term deposits come to HK$17,500.",
+      "source": "Illustrative: written quotes",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e10",
+      "market": "Hong Kong",
+      "claim": "If the club has to register as a school, fire safety works could cost another HK$30,000. It has not asked the authorities whether it must register.",
+      "source": "Illustrative: building manager",
+      "url": null,
+      "synthetic": true
+    },
+    {
+      "id": "e11",
+      "market": "Hong Kong",
+      "claim": "Nine of 10 parents surveyed called HK$980 'reasonable'. The survey was sent to parents whose children were already enrolled.",
+      "source": "Illustrative: parent survey",
+      "url": null,
+      "synthetic": true
+    }
+  ]
+}
